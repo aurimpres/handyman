@@ -5,12 +5,7 @@ const CACHE_VERSION = "v1";
 const STATIC_CACHE  = `handyman-static-${CACHE_VERSION}`;
 const GUIDE_CACHE   = `handyman-guides-${CACHE_VERSION}`;
 
-const STATIC_ASSETS = [
-  "/",
-  "/assets/application.css",
-  "/assets/application.js",
-  "/offline"
-];
+const STATIC_ASSETS = [];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

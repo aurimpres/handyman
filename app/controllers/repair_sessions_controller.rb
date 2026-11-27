@@ -1,0 +1,92 @@
+class RepairSessionsController < ApplicationController
+  before_action :set_guide, only: %i[new create]
+  before_action :set_session, only: %i[show update destroy advance_step retreat_step confirm_gate ask_ai upload_photo]
+
+  def new
+  end
+
+  def create
+    @session = @guide.repair_sessions.build(
+      status: :active,
+      current_step_position: 1,
+      confirmed_gates: []
+    )
+    if @session.save
+      redirect_to @session
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def show
+    @step = @session.current_step
+    @guide = @session.guide
+  end
+
+  def update
+    head :no_content
+  end
+
+  def destroy
+    @session.stop!
+    redirect_to guide_path(@session.guide), notice: "Sesiunea a fost oprită."
+  end
+
+  def advance_step
+    if @session.active?
+      @session.advance!
+      flash[:notice] = "Pas finalizat." if @session.reload.completed?
+    end
+    redirect_to @session
+  end
+
+  def retreat_step
+    @session.retreat! if @session.active?
+    redirect_to @session
+  end
+
+  def confirm_gate
+    step = @session.current_step
+    @session.confirm_gate!(step) if step&.safety_gate? && @session.active?
+    redirect_to @session
+  end
+
+  def ask_ai
+    assistant = RepairAssistant.new(@session)
+    assistant.ask(params[:question].to_s.strip, step: @session.current_step)
+    redirect_to @session
+  rescue RepairAssistant::InvalidResponseError, StandardError => e
+    redirect_to @session, alert: "Eroare AI: #{e.message}"
+  end
+
+  def upload_photo
+    photo = @session.session_photos.build(step: @session.current_step)
+    photo.image.attach(params[:image])
+    if photo.save
+      begin
+        RepairAssistant.new(@session).ask(
+          nil,
+          photo_blob: photo.image.blob,
+          step:       @session.current_step
+        )
+      rescue RubyLLM::ServiceUnavailableError
+        # Gemini overloaded — photo saved, AI will be available on next upload or manual ask
+      rescue StandardError => e
+        Rails.logger.error "RepairAssistant#ask failed: #{e.class}: #{e.message}"
+      end
+    else
+      redirect_to @session, alert: photo.errors.full_messages.to_sentence and return
+    end
+    redirect_to @session
+  end
+
+  private
+
+  def set_guide
+    @guide = Guide.find_by_slug!(params[:guide_slug])
+  end
+
+  def set_session
+    @session = RepairSession.find(params[:id])
+  end
+end

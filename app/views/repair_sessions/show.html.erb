@@ -1,0 +1,189 @@
+<% content_for :title, @guide.title %>
+<% content_for :no_nav, true %>
+
+<%# ── Sticky top bar ── %>
+<div class="fixed top-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100">
+  <div class="flex items-center gap-3 px-4 h-14">
+    <%= link_to guides_path, class: "app-nav__back shrink-0" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    <% end %>
+    <div class="flex-1 min-w-0">
+      <p class="text-xs text-slate-400 font-medium truncate"><%= @guide.title %></p>
+      <% total = @guide.steps.count %>
+      <div class="progress-wrap mt-1">
+        <div class="progress-fill"
+             style="width: <%= @session.completed? ? 100 : (total > 0 ? (@session.current_step_position.to_f / total * 100).round : 0) %>%"></div>
+      </div>
+    </div>
+    <span class="text-xs font-bold text-slate-500 shrink-0">
+      <%= @session.completed? ? "✓" : "#{@session.current_step_position}/#{total}" %>
+    </span>
+  </div>
+</div>
+
+<%# ── Main content ── %>
+<div class="page-session overflow-y-auto">
+  <div class="max-w-lg mx-auto px-4 py-5 space-y-4">
+
+    <%# ── Completed ── %>
+    <% if @session.completed? %>
+      <div class="card-padded text-center py-12">
+        <div class="text-6xl mb-4">✅</div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Reparație finalizată!</h2>
+        <p class="text-slate-500 mb-8">Ai parcurs toți pașii cu succes.</p>
+        <%= link_to "Înapoi la ghiduri", guides_path, class: "btn btn-primary" %>
+      </div>
+
+    <%# ── Stopped ── %>
+    <% elsif @session.stopped? %>
+      <div class="card-padded text-center py-12">
+        <div class="text-6xl mb-4">🛑</div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Sesiune oprită</h2>
+        <p class="text-slate-500 mb-8">Poți relua oricând din ghid.</p>
+        <%= link_to "Înapoi la ghid", guide_path(@guide), class: "btn btn-primary" %>
+      </div>
+
+    <%# ── Active step ── %>
+    <% elsif @step %>
+
+      <%# Step card %>
+      <div class="step-card">
+        <p class="step-num">Pasul <%= @step.position %> din <%= total %></p>
+        <h2 class="step-title"><%= @step.title %></h2>
+        <p class="step-body"><%= @step.instruction %></p>
+      </div>
+
+      <%# Safety gate %>
+      <% if @step.safety_gate? %>
+        <% gate_confirmed = @session.gate_confirmed_for?(@step) %>
+        <div class="gate <%= gate_confirmed ? 'gate--done' : 'gate--pending' %>">
+          <p class="text-sm font-bold mb-1 <%= gate_confirmed ? 'text-green-800' : 'text-amber-800' %>">
+            <%= gate_confirmed ? '✅ Verificat' : '⚠ Punct de verificare' %>
+          </p>
+          <p class="text-sm <%= gate_confirmed ? 'text-green-700' : 'text-amber-700' %>">
+            <%= @step.gate_question %>
+          </p>
+          <% unless gate_confirmed %>
+            <%= button_to confirm_gate_repair_session_path(@session), method: :patch,
+                class: "btn mt-3 bg-amber-500 hover:bg-amber-600 text-white text-sm px-4" do %>
+              ✓ Confirm – am verificat
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# AI response %>
+      <% last_ai = @session.ai_calls.where.not(response: nil).order(:created_at).last %>
+      <% if last_ai %>
+        <% ai = last_ai.response %>
+        <div class="<%= ai['stop'] ? 'card-ai card-ai--stop' : 'card-ai card-ai--ok' %>">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-lg">🤖</span>
+            <span class="text-xs font-bold uppercase tracking-wide <%= ai['stop'] ? 'text-red-600' : 'text-blue-600' %>">
+              Asistent AI
+            </span>
+            <span class="ml-auto text-xs text-slate-400 capitalize"><%= ai['confidence'] %></span>
+          </div>
+          <% if ai['identified'].present? %>
+            <p class="text-sm font-semibold text-slate-800 mb-1"><%= ai['identified'] %></p>
+          <% end %>
+          <p class="text-sm text-slate-700 leading-relaxed"><%= ai['answer'] %></p>
+          <% if ai['clarifying_question'].present? %>
+            <p class="text-sm text-blue-700 mt-2 italic">❓ <%= ai['clarifying_question'] %></p>
+          <% end %>
+          <% ai['warnings']&.each do |w| %>
+            <p class="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-1.5 mt-2">⚠ <%= w %></p>
+          <% end %>
+          <% if ai['stop'] %>
+            <p class="text-sm font-bold text-red-700 mt-2">🛑 <%= ai['stop_reason'] %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# Ask AI %>
+      <%= form_with url: ask_ai_repair_session_path(@session), method: :post do |f| %>
+        <div class="flex gap-2">
+          <%= f.text_field :question, placeholder: "Întreabă AI…",
+              class: "flex-1 bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm
+                      focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent" %>
+          <%= f.submit "→",
+              class: "btn bg-blue-600 text-white hover:bg-blue-700 px-4 rounded-xl cursor-pointer" %>
+        </div>
+      <% end %>
+
+      <%# Photos %>
+      <% all_photos = @session.session_photos.includes(:step).select { |p| p.image.attached? } %>
+      <% if all_photos.any? %>
+        <div class="photo-strip">
+          <% all_photos.each do |photo| %>
+            <div class="relative flex-none">
+              <%= image_tag photo.image.variant(resize_to_limit: [160, 160]),
+                  class: "photo-thumb" %>
+              <% if photo.step && photo.step_id != @step.id %>
+                <span class="absolute bottom-1 right-1 bg-black/60 text-white text-xs rounded-full px-1.5 py-0.5">
+                  p<%= photo.step.position %>
+                </span>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# Upload %>
+      <%= form_with url: upload_photo_repair_session_path(@session), method: :post,
+          multipart: true do |f| %>
+        <label class="camera-btn">
+          <%= f.file_field :image, accept: "image/*", capture: "environment",
+              class: "hidden", onchange: "this.form.requestSubmit()" %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Fotografie (analizată de AI)
+        </label>
+      <% end %>
+
+    <% else %>
+      <div class="card-padded text-center py-12">
+        <p class="text-slate-400">Niciun pas disponibil.</p>
+        <%= link_to "Înapoi", guide_path(@guide), class: "btn btn-ghost mt-4" %>
+      </div>
+    <% end %>
+
+  </div>
+</div>
+
+<%# ── Sticky bottom nav ── %>
+<% if @session.active? && @step %>
+  <% gate_blocking = @step.safety_gate? && !@session.gate_confirmed_for?(@step) %>
+  <div class="session-nav">
+
+    <%# Left: back or stop %>
+    <% if @session.current_step_position > 1 %>
+      <%= button_to retreat_step_repair_session_path(@session), method: :patch,
+          class: "btn btn-outline flex-none" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      <% end %>
+    <% else %>
+      <%= button_to repair_session_path(@session), method: :delete,
+          data: { turbo_confirm: "Oprești sesiunea?" },
+          class: "btn btn-outline flex-none text-red-500 border-red-200" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      <% end %>
+    <% end %>
+
+    <%# Right: advance %>
+    <%= button_to advance_step_repair_session_path(@session), method: :patch,
+        disabled: gate_blocking,
+        class: "btn btn-primary flex-1 text-base #{'opacity-40 cursor-not-allowed pointer-events-none' if gate_blocking}" do %>
+      <%= @session.current_step_position == total ? 'Finalizează ✓' : 'Pasul următor →' %>
+    <% end %>
+
+  </div>
+<% end %>

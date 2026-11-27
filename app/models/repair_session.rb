@@ -5,7 +5,7 @@ class RepairSession < ApplicationRecord
 
   enum :status, { active: "active", stopped: "stopped", completed: "completed" }
 
-  before_create :generate_session_token
+  before_validation :generate_session_token, on: :create
 
   validates :session_token, presence: true, uniqueness: true
   validates :status, presence: true

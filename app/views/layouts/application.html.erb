@@ -4,22 +4,37 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#2563eb">
-    <title><%= content_for?(:title) ? yield(:title) + " – " : "" %>Handyman Guide</title>
+    <title><%= content_for?(:title) ? yield(:title) + " – " : "" %>Handyman</title>
     <meta name="description" content="<%= content_for?(:description) ? yield(:description) : "Ghid pas cu pas pentru reparații casnice" %>">
 
-    <!-- PWA -->
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.svg">
 
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-gray-50 text-gray-900 min-h-screen">
+  <body>
+    <%# ── Top nav ── %>
+    <% unless content_for?(:no_nav) %>
+      <nav class="app-nav">
+        <% if content_for?(:nav_back) %>
+          <%= yield(:nav_back) %>
+        <% end %>
+        <span class="app-nav__logo <%= content_for?(:nav_back) ? '' : '' %>">
+          🔧 <%= content_for?(:nav_title).present? ? yield(:nav_title) : "Handyman" %>
+        </span>
+        <div class="ml-auto flex items-center gap-2">
+          <%= yield(:nav_actions) if content_for?(:nav_actions) %>
+        </div>
+      </nav>
+    <% end %>
+
+    <%# ── Flash ── %>
     <%= turbo_frame_tag "flash" do %>
       <% flash.each do |type, message| %>
-        <div class="flash flash--<%= type %>" role="alert" data-controller="flash">
+        <div class="flash flash--<%= type %>" role="alert">
           <%= message %>
         </div>
       <% end %>

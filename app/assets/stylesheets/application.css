@@ -3,48 +3,137 @@
 /* ── Design tokens ─────────────────────────────────────────── */
 @theme {
   --color-brand-50:  #eff6ff;
+  --color-brand-100: #dbeafe;
   --color-brand-500: #3b82f6;
   --color-brand-600: #2563eb;
   --color-brand-700: #1d4ed8;
   --color-danger:    #dc2626;
   --color-warning:   #d97706;
   --color-success:   #16a34a;
-  --radius:          0.75rem;
-  --touch-target:    48px;
+  --radius-sm:       0.5rem;
+  --radius:          0.875rem;
+  --radius-lg:       1.25rem;
+  --touch-target:    52px;
+  --nav-h:           56px;
+  --bottom-nav-h:    80px;
 }
 
 /* ── Base ───────────────────────────────────────────────────── */
-html { font-size: 18px; }
+html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
+body { @apply bg-slate-50 text-slate-900; }
+
+/* ── Top nav ────────────────────────────────────────────────── */
+.app-nav {
+  @apply fixed top-0 inset-x-0 z-30 bg-white/90 backdrop-blur border-b border-slate-100
+         flex items-center px-4 gap-3;
+  height: var(--nav-h);
+}
+.app-nav__logo {
+  @apply text-blue-600 font-black text-lg tracking-tight;
+}
+.app-nav__back {
+  @apply -ml-1 p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition;
+}
+
+/* ── Page shell ─────────────────────────────────────────────── */
+.page         { @apply pt-14 min-h-screen; }
+.page-session { padding-top: var(--nav-h); padding-bottom: var(--bottom-nav-h); }
 
 /* ── Buttons ────────────────────────────────────────────────── */
 .btn {
   @apply inline-flex items-center justify-center gap-2 font-semibold rounded-xl
-         min-h-12 px-6 py-3 transition-colors;
-  min-width: var(--touch-target);
+         transition-all active:scale-95;
+  min-height: var(--touch-target);
 }
-.btn-primary   { @apply bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800; }
-.btn-secondary { @apply bg-gray-100 text-gray-800 hover:bg-gray-200; }
-.btn-danger    { @apply bg-red-600  text-white hover:bg-red-700; }
-.btn:disabled  { @apply opacity-50 cursor-not-allowed; }
+.btn-primary   { @apply bg-blue-600 text-white hover:bg-blue-700 px-6; }
+.btn-ghost     { @apply text-slate-600 hover:bg-slate-100 px-4; }
+.btn-danger    { @apply bg-red-600  text-white hover:bg-red-700 px-6; }
+.btn-outline   { @apply border-2 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 px-4; }
+.btn:disabled  { @apply opacity-40 cursor-not-allowed pointer-events-none; }
+.btn-full      { @apply w-full justify-center; }
+.btn-icon      { @apply w-12 h-12 rounded-full p-0 flex-none; }
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.card {
+  @apply bg-white rounded-2xl border border-slate-100 shadow-sm;
+}
+.card-padded  { @apply card p-5; }
+.card-ai      { @apply rounded-2xl border p-4; }
+.card-ai--ok  { @apply card-ai bg-blue-50 border-blue-100; }
+.card-ai--stop{ @apply card-ai bg-red-50 border-red-200; }
+
+/* ── Category chips ─────────────────────────────────────────── */
+.chip {
+  @apply inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium
+         border transition-colors whitespace-nowrap;
+}
+.chip--active  { @apply bg-blue-600 text-white border-blue-600; }
+.chip--idle    { @apply bg-white text-slate-600 border-slate-200 hover:border-blue-300; }
+
+/* ── Guide card ─────────────────────────────────────────────── */
+.guide-card {
+  @apply card flex flex-col overflow-hidden active:scale-[0.98] transition-transform;
+}
+.guide-card__band {
+  @apply h-1.5 w-full;
+}
+.guide-card__band--electric   { @apply bg-yellow-400; }
+.guide-card__band--instalatii { @apply bg-blue-400; }
+.guide-card__band--altele     { @apply bg-slate-400; }
+.guide-card__body { @apply p-5 flex flex-col flex-1; }
+
+/* ── Step card ──────────────────────────────────────────────── */
+.step-card {
+  @apply card-padded;
+}
+.step-num {
+  @apply text-xs font-bold uppercase tracking-widest text-blue-500 mb-1;
+}
+.step-title   { @apply text-xl font-bold text-slate-900 mb-2 leading-snug; }
+.step-body    { @apply text-slate-600 leading-relaxed; }
+
+/* ── Safety gate ────────────────────────────────────────────── */
+.gate {
+  @apply rounded-2xl border-l-4 p-4;
+}
+.gate--pending { @apply bg-amber-50 border-amber-400; }
+.gate--done    { @apply bg-green-50 border-green-500; }
+
+/* ── Bottom session nav ─────────────────────────────────────── */
+.session-nav {
+  @apply fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-100
+         flex items-center gap-3 px-4;
+  height: var(--bottom-nav-h);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Progress bar ───────────────────────────────────────────── */
+.progress-wrap { @apply h-1.5 bg-slate-100 rounded-full overflow-hidden; }
+.progress-fill { @apply h-full bg-blue-600 transition-all duration-500 ease-out; }
 
 /* ── Flash messages ─────────────────────────────────────────── */
 .flash {
-  @apply fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg
-         text-white font-medium text-base max-w-sm w-full text-center;
+  @apply fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl
+         shadow-lg text-white font-medium text-sm max-w-xs w-full text-center
+         animate-bounce;
 }
 .flash--notice { @apply bg-green-600; }
 .flash--alert  { @apply bg-red-600; }
 
-/* ── Safety gate banner ─────────────────────────────────────── */
-.safety-banner {
-  @apply bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl;
+/* ── Hero gradient header ───────────────────────────────────── */
+.hero-header {
+  @apply bg-gradient-to-br from-blue-600 to-blue-800 text-white px-5 pb-8 pt-6;
 }
 
-/* ── Stop banner ────────────────────────────────────────────── */
-.stop-banner {
-  @apply bg-red-50 border-l-4 border-red-600 p-4 rounded-r-xl;
+/* ── Photo strip ────────────────────────────────────────────── */
+.photo-strip { @apply flex gap-2 overflow-x-auto pb-1; }
+.photo-thumb {
+  @apply w-20 h-20 object-cover rounded-xl border-2 border-white shadow-sm flex-none;
 }
 
-/* ── Progress bar ───────────────────────────────────────────── */
-.progress-bar       { @apply h-2 bg-gray-200 rounded-full overflow-hidden; }
-.progress-bar__fill { @apply h-full bg-blue-600 transition-all duration-300; }
+/* ── Camera button ──────────────────────────────────────────── */
+.camera-btn {
+  @apply flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600
+         border border-dashed border-slate-300 hover:border-blue-400
+         rounded-xl px-4 py-3 w-full justify-center transition-colors;
+}

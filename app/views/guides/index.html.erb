@@ -1,0 +1,54 @@
+<% content_for :title, "Ghiduri" %>
+<% content_for :nav_title, "Handyman" %>
+
+<div class="page">
+  <%# ── Hero ── %>
+  <div class="hero-header">
+    <p class="text-blue-200 text-sm font-medium mb-1">Bine ai venit 👋</p>
+    <h1 class="text-2xl font-bold mb-1">Ce repari azi?</h1>
+    <p class="text-blue-200 text-sm">Alege un ghid pas cu pas.</p>
+  </div>
+
+  <div class="px-4 -mt-4">
+    <%# ── Category filter ── %>
+    <div class="flex gap-2 overflow-x-auto pb-3 pt-1 no-scrollbar">
+      <%= link_to "Toate", guides_path,
+          class: "chip #{params[:category].blank? ? 'chip--active' : 'chip--idle'}" %>
+      <% Guide.categories.each_key do |cat| %>
+        <% icons = { "electric" => "⚡", "instalatii" => "🔩", "altele" => "🛠" } %>
+        <%= link_to "#{icons[cat]} #{cat.capitalize}", guides_path(category: cat),
+            class: "chip #{params[:category] == cat ? 'chip--active' : 'chip--idle'}" %>
+      <% end %>
+    </div>
+
+    <%# ── Guide list ── %>
+    <% if @guides.empty? %>
+      <div class="text-center py-20">
+        <p class="text-4xl mb-3">🔍</p>
+        <p class="text-slate-400 font-medium">Niciun ghid disponibil.</p>
+      </div>
+    <% else %>
+      <div class="grid gap-3 sm:grid-cols-2 pb-8">
+        <% @guides.each do |guide| %>
+          <%= link_to guide_path(guide), class: "guide-card" do %>
+            <div class="guide-card__band guide-card__band--<%= guide.category %>"></div>
+            <div class="guide-card__body">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h2 class="font-bold text-slate-900 leading-snug"><%= guide.title %></h2>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-medium shrink-0 mt-0.5">
+                  <%= guide.category %>
+                </span>
+              </div>
+              <p class="text-sm text-slate-500 line-clamp-2 mb-4 flex-1"><%= guide.description %></p>
+              <div class="flex gap-4 text-xs text-slate-400 font-medium mt-auto">
+                <span>⏱ <%= guide.estimated_time %> min</span>
+                <span>📊 <%= guide.difficulty %></span>
+                <span>🔢 <%= guide.steps.count %> pași</span>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

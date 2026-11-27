@@ -18,6 +18,7 @@ Rails.application.configure do
 
   config.cache_store  = :solid_cache_store
   config.active_job.queue_adapter = :solid_queue
+  config.solid_queue.connects_to = { database: { writing: :queue } }
 
   config.action_mailer.perform_caching = false
 

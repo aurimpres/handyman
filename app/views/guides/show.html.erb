@@ -1,0 +1,64 @@
+<% content_for :title, @guide.title %>
+<% content_for :nav_title, @guide.title %>
+<% content_for :nav_back do %>
+  <%= link_to guides_path, class: "app-nav__back" do %>
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+    </svg>
+  <% end %>
+<% end %>
+
+<div class="page pb-8">
+  <%# ── Header ── %>
+  <div class="hero-header">
+    <div class="flex items-start gap-3 mb-4">
+      <div class="flex-1">
+        <span class="inline-block text-xs px-2.5 py-1 rounded-full bg-white/20 text-white font-medium mb-2">
+          <%= @guide.category %>
+        </span>
+        <h1 class="text-2xl font-bold leading-snug"><%= @guide.title %></h1>
+      </div>
+    </div>
+    <p class="text-blue-100 text-sm leading-relaxed mb-4"><%= @guide.description %></p>
+    <div class="flex gap-5 text-sm text-blue-200 font-medium">
+      <span>⏱ <%= @guide.estimated_time %> min</span>
+      <span>📊 <%= @guide.difficulty %></span>
+      <span>🔢 <%= @guide.steps.count %> pași</span>
+    </div>
+  </div>
+
+  <div class="px-4 mt-5 space-y-3">
+    <%# ── Steps preview ── %>
+    <% if @guide.steps.any? %>
+      <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 px-1">Pașii reparației</h2>
+      <ol class="space-y-2">
+        <% @guide.steps.each do |step| %>
+          <li class="card flex items-start gap-4 p-4">
+            <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold
+                         flex items-center justify-center shrink-0 mt-0.5">
+              <%= step.position %>
+            </span>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-900 leading-snug"><%= step.title %></p>
+              <p class="text-sm text-slate-500 mt-0.5 line-clamp-2"><%= step.instruction %></p>
+              <% if step.safety_gate? %>
+                <span class="inline-block mt-1.5 text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-medium">
+                  ⚠ Verificare obligatorie
+                </span>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+
+    <%# ── CTA ── %>
+    <%= link_to new_guide_repair_session_path(@guide),
+        class: "btn btn-primary btn-full text-base mt-4" do %>
+      Începe reparația
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    <% end %>
+  </div>
+</div>

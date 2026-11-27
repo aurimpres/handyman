@@ -1,8 +1,4 @@
-# Single service object for all AI interactions.
-# The rest of the app never imports RubyLLM or references a provider directly.
-# To switch providers later, change only this file and config/initializers/ruby_llm.rb.
 class RepairAssistant
-  # Schema for every AI response – validated before use.
   RESPONSE_SCHEMA = {
     "type" => "object",
     "required" => %w[identified confidence answer warnings stop],
@@ -19,28 +15,92 @@ class RepairAssistant
     }
   }.freeze
 
-  MAX_RETRIES = 1
+  SYSTEM_PROMPT = <<~PROMPT.freeze
+    Ești un asistent tehnic pentru reparații casnice. Ajuți utilizatorii pas cu pas.
+    Răspunde NUMAI cu JSON valid, fără text suplimentar, fără markdown, fără ```json.
+    Schema obligatorie:
+    {
+      "guide_slug": null,
+      "identified": "descriere scurtă a situației din imagine sau întrebare",
+      "confidence": "low|medium|high",
+      "clarifying_question": null,
+      "answer": "îndrumare clară și concisă în română",
+      "warnings": [],
+      "stop": false,
+      "stop_reason": null
+    }
+    Setează "stop": true și completează "stop_reason" dacă situația e periculoasă.
+    Setează "confidence": "low" dacă imaginea e neclară sau lipsește context.
+  PROMPT
 
   def initialize(session = nil)
     @session = session
   end
 
-  # Main entry point – implemented in Stage 4.
   def ask(question, photo_blob: nil, step: nil)
-    raise NotImplementedError, "AI integration added in Etapa 4"
+    model = photo_blob ? model_vision : model_fast
+    t0    = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    chat = RubyLLM.chat(model: model)
+    chat.with_instructions(build_system_prompt(step))
+
+    response = if photo_blob
+      chat.ask(question.presence || "Analizează această fotografie și oferă îndrumare.",
+               with: photo_blob)
+    else
+      chat.ask(question)
+    end
+
+    ms     = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - t0) * 1000).round
+    result = parse_json!(response.content)
+    validate_response!(result)
+
+    tokens = response.tokens
+    log_call(
+      model:        model,
+      input_tokens: tokens&.input.to_i,
+      output_tokens: tokens&.output.to_i,
+      duration_ms:  ms,
+      call_type:    photo_blob ? "vision" : "ask",
+      response:     result
+    )
+
+    result
   end
 
-  # Identify best guide from free-text description – implemented in Stage 4.
   def identify_guide(description, photo_blob: nil)
-    raise NotImplementedError, "AI integration added in Etapa 4"
+    raise NotImplementedError, "Semantic search added in Etapa 5"
   end
 
-  # Generate embedding vector for a text – implemented in Stage 5.
   def embed(text)
     raise NotImplementedError, "Semantic search added in Etapa 5"
   end
 
   private
+
+  def build_system_prompt(step)
+    parts = [ SYSTEM_PROMPT ]
+
+    if @session
+      g = @session.guide
+      parts << "Ghid: #{g.title} | Categorie: #{g.category} | Dificultate: #{g.difficulty}"
+    end
+
+    if step
+      parts << "Pasul #{step.position}: #{step.title}"
+      parts << "Instrucțiune: #{step.instruction}"
+      parts << "Întrebare de verificare: #{step.gate_question}" if step.safety_gate?
+    end
+
+    parts.join("\n")
+  end
+
+  def parse_json!(text)
+    cleaned = text.strip.gsub(/\A```(?:json)?\s*|\s*```\z/, "")
+    JSON.parse(cleaned)
+  rescue JSON::ParserError => e
+    raise InvalidResponseError, "Rispuns AI invalid (JSON): #{e.message}"
+  end
 
   def model_fast
     ENV.fetch("AI_MODEL_FAST", "gemini-1.5-flash")
@@ -61,29 +121,25 @@ class RepairAssistant
     if schema["required"]
       (schema["required"] - value.keys).each { |k| errors << "missing key: #{k}" }
     end
-    if schema["properties"]
-      schema["properties"].each do |key, prop|
-        next unless value.key?(key)
-        v = value[key]
-        allowed_types = Array(prop["type"])
-        type_ok = allowed_types.any? do |t|
-          case t
-          when "string"  then v.is_a?(String)
-          when "boolean" then v == true || v == false
-          when "array"   then v.is_a?(Array)
-          when "null"    then v.nil?
-          end
-        end
-        errors << "#{key}: unexpected type #{v.class}" unless type_ok
-        if prop["enum"] && !prop["enum"].include?(v)
-          errors << "#{key}: #{v.inspect} not in #{prop['enum'].inspect}"
+    schema["properties"]&.each do |key, prop|
+      next unless value.key?(key)
+      v = value[key]
+      allowed = Array(prop["type"])
+      ok = allowed.any? do |t|
+        case t
+        when "string"  then v.is_a?(String)
+        when "boolean" then v == true || v == false
+        when "array"   then v.is_a?(Array)
+        when "null"    then v.nil?
         end
       end
+      errors << "#{key}: unexpected type #{v.class}" unless ok
+      errors << "#{key}: #{v.inspect} not in #{prop['enum'].inspect}" if prop["enum"] && !prop["enum"].include?(v)
     end
     errors
   end
 
-  def log_call(model:, input_tokens:, output_tokens:, duration_ms:, call_type:)
+  def log_call(model:, input_tokens:, output_tokens:, duration_ms:, call_type:, response: nil)
     cost = estimate_cost_cents(model: model, input: input_tokens, output: output_tokens)
     AiCall.create!(
       repair_session:       @session,
@@ -92,15 +148,14 @@ class RepairAssistant
       output_tokens:        output_tokens,
       duration_ms:          duration_ms,
       estimated_cost_cents: cost,
-      call_type:            call_type
+      call_type:            call_type,
+      response:             response
     )
   end
 
   def estimate_cost_cents(model:, input:, output:)
-    # Approximate Vertex AI pricing – update when you know exact SKUs.
-    # gemini-1.5-flash: ~$0.075/1M input, ~$0.30/1M output tokens
-    input_rate  = 0.075 / 1_000_000
-    output_rate = 0.30  / 1_000_000
+    input_rate  = 0.075  / 1_000_000
+    output_rate = 0.30   / 1_000_000
     ((input.to_f * input_rate + output.to_f * output_rate) * 100).round
   end
 
