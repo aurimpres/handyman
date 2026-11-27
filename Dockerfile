@@ -27,6 +27,12 @@ COPY . .
 
 RUN chmod +x bin/* && cp bin/docker-entrypoint /usr/local/bin/docker-entrypoint
 
+# Pre-compile Tailwind CSS so assets are available in production
+RUN TAILWINDCSS_INSTALL_DIR=/usr/local/lib/tailwindcss \
+    SECRET_KEY_BASE=dummy \
+    RAILS_ENV=production \
+    bundle exec rails tailwindcss:build 2>/dev/null || true
+
 EXPOSE 3000
 
 ENTRYPOINT ["docker-entrypoint"]
