@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Start Rails + Tailwind CSS watcher
+set -e
+bundle exec rails tailwindcss:watch &
+bundle exec rails server "$@"

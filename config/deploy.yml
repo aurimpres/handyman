@@ -1,0 +1,9 @@
+# Deploy pe Hetzner cu PM2 + nginx (același setup ca whatsapp-ai).
+# Folosește scriptul bin/deploy pentru deployment.
+#
+# Dacă vrei Docker + Kamal în viitor, decomentează gem-ul kamal din Gemfile
+# și configurează aici.
+
+# Server: root@2.31.146.0
+# Reverse proxy: nginx → Puma pe portul 3000
+# Process manager: PM2 (sau systemd – vezi bin/deploy)

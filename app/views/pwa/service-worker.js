@@ -1,0 +1,77 @@
+// Service Worker – Handyman Guide
+// Cache-first strategy for guide pages visited by the user.
+
+const CACHE_VERSION = "v1";
+const STATIC_CACHE  = `handyman-static-${CACHE_VERSION}`;
+const GUIDE_CACHE   = `handyman-guides-${CACHE_VERSION}`;
+
+const STATIC_ASSETS = [
+  "/",
+  "/assets/application.css",
+  "/assets/application.js",
+  "/offline"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((k) => k !== STATIC_CACHE && k !== GUIDE_CACHE)
+          .map((k) => caches.delete(k))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  // Cache guide pages for offline use
+  if (url.pathname.startsWith("/guides/")) {
+    event.respondWith(staleWhileRevalidate(GUIDE_CACHE, request));
+    return;
+  }
+
+  // Cache-first for static assets
+  if (STATIC_ASSETS.some((a) => url.pathname.endsWith(a))) {
+    event.respondWith(cacheFirst(STATIC_CACHE, request));
+    return;
+  }
+
+  // Network-first for everything else (AI calls, sessions)
+  event.respondWith(networkFirst(request));
+});
+
+async function staleWhileRevalidate(cacheName, request) {
+  const cache    = await caches.open(cacheName);
+  const cached   = await cache.match(request);
+  const fetchPr  = fetch(request).then((res) => {
+    if (res.ok) cache.put(request, res.clone());
+    return res;
+  }).catch(() => cached);
+  return cached || fetchPr;
+}
+
+async function cacheFirst(cacheName, request) {
+  const cached = await caches.match(request);
+  return cached || fetch(request);
+}
+
+async function networkFirst(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    const cached = await caches.match(request);
+    return cached || caches.match("/offline");
+  }
+}

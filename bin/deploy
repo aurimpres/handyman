@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Deploy pe Hetzner: root@2.31.146.0
+# Rulează de pe mașina locală: bash bin/deploy
+set -e
+
+SERVER="root@2.31.146.0"
+APP_DIR="/var/www/handyman"
+BRANCH="${1:-master}"
+
+echo "==> Deploying branch '$BRANCH' to $SERVER..."
+
+ssh "$SERVER" bash << EOF
+  set -e
+  cd $APP_DIR
+
+  echo "-- Pull latest code --"
+  git fetch origin
+  git checkout $BRANCH
+  git pull origin $BRANCH
+
+  echo "-- Install gems --"
+  bundle install --without development test --deployment
+
+  echo "-- Compile assets --"
+  RAILS_ENV=production bundle exec rails assets:precompile tailwindcss:build
+
+  echo "-- Database migrations --"
+  RAILS_ENV=production bundle exec rails db:migrate
+
+  echo "-- Restart Puma via PM2 --"
+  pm2 restart handyman || pm2 start "bundle exec puma -C config/puma.rb" --name handyman
+
+  echo "-- Done! --"
+EOF
+
+echo "==> Deploy finished."

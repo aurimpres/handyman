@@ -1,0 +1,52 @@
+source "https://rubygems.org"
+
+ruby "~> 3.3"
+
+gem "rails", "~> 8.0"
+
+# Database
+gem "pg", "~> 1.1"
+gem "neighbor"           # pgvector semantic search
+
+# Asset pipeline (no Node build step)
+gem "propshaft"
+gem "importmap-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
+gem "tailwindcss-rails"
+
+# Solid backends (no Redis)
+gem "solid_queue"
+gem "solid_cache"
+gem "solid_cable"
+
+# AI
+gem "ruby_llm", ">= 1.7"
+
+# Active Storage image resizing
+gem "image_processing", "~> 1.2"
+
+# Deploy (optional – uncomment if switching to Docker/Kamal later)
+# gem "kamal", require: false
+
+# Performance
+gem "bootsnap", require: false
+
+# Windows / JRuby time-zone data
+gem "tzinfo-data", platforms: %i[windows jruby]
+
+group :development, :test do
+  gem "debug", platforms: %i[mri windows], require: "debug/prelude"
+  gem "brakeman", require: false
+  gem "rubocop-rails-omakase", require: false
+end
+
+group :development do
+  gem "web-console"
+end
+
+group :test do
+  gem "capybara"
+  gem "selenium-webdriver"
+  gem "webmock"   # mock AI HTTP calls in tests
+end

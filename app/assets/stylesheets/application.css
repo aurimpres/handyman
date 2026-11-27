@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design tokens ─────────────────────────────────────────── */
+:root {
+  --color-brand:   #2563eb;
+  --color-danger:  #dc2626;
+  --color-warning: #d97706;
+  --color-success: #16a34a;
+  --radius:        0.75rem;
+  --touch-target:  48px;   /* minimum tap size */
+}
+
+/* ── Base ───────────────────────────────────────────────────── */
+html { font-size: 18px; }   /* larger base for readability on mobile */
+
+/* ── Buttons ────────────────────────────────────────────────── */
+.btn {
+  @apply inline-flex items-center justify-center gap-2 font-semibold rounded-xl
+         min-h-[theme(spacing.12)] px-6 py-3 transition-colors;
+  min-width: var(--touch-target);
+}
+.btn-primary   { @apply bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800; }
+.btn-secondary { @apply bg-gray-100 text-gray-800 hover:bg-gray-200; }
+.btn-danger    { @apply bg-red-600  text-white hover:bg-red-700; }
+.btn:disabled  { @apply opacity-50 cursor-not-allowed; }
+
+/* ── Flash messages ─────────────────────────────────────────── */
+.flash {
+  @apply fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg
+         text-white font-medium text-base max-w-sm w-full text-center;
+}
+.flash--notice  { @apply bg-green-600; }
+.flash--alert   { @apply bg-red-600; }
+
+/* ── Safety gate banner ─────────────────────────────────────── */
+.safety-banner {
+  @apply bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl;
+}
+
+/* ── Stop banner ────────────────────────────────────────────── */
+.stop-banner {
+  @apply bg-red-50 border-l-4 border-red-600 p-4 rounded-r-xl;
+}
+
+/* ── Progress bar ───────────────────────────────────────────── */
+.progress-bar { @apply h-2 bg-gray-200 rounded-full overflow-hidden; }
+.progress-bar__fill { @apply h-full bg-blue-600 transition-all duration-300; }

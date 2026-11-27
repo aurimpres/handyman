@@ -1,0 +1,43 @@
+# Rails defaults
+/.bundle
+/log/*
+!/log/.keep
+/tmp
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/public/assets
+/public/packs
+.byebug_history
+
+# Environment & secrets – NEVER commit these
+.env
+.env.*
+!.env.example
+config/master.key
+config/credentials/*.key
+*.pem
+*.p12
+*-credentials.json
+service-account*.json
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node (not used in production, only Tailwind standalone CLI)
+node_modules/
+yarn.lock
+package-lock.json
+
+# Test coverage
+/coverage
+
+# Ignore bundled gems (use Bundler)
+vendor/bundle
