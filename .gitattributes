@@ -1,0 +1,9 @@
+# Force LF line endings on the server (Linux)
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
