@@ -7,18 +7,17 @@ Rails.application.configure do
   config.public_file_server.enabled = ENV["RAILS_SERVE_STATIC_FILES"].present?
 
   config.assume_ssl = true
-  config.force_ssl  = true
+  config.force_ssl  = false
 
   config.log_level  = :info
   config.log_tags   = [:request_id]
 
   config.i18n.fallbacks = true
 
-  config.active_storage.service = :amazon  # override with :local if storing on-server
+  config.active_storage.service = :local
 
   config.cache_store  = :solid_cache_store
   config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
 
   config.action_mailer.perform_caching = false
 
