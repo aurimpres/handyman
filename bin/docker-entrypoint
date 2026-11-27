@@ -1,0 +1,21 @@
+#!/bin/bash
+set -e
+
+# Remove stale server PID from previous run
+rm -f /rails/tmp/pids/server.pid
+
+# Install Solid Queue / Cache / Cable migrations on first boot
+# (checks for migration files; skips if already present)
+ls /rails/db/migrate/*solid_queue* 2>/dev/null | grep -q . || \
+  bundle exec rails solid_queue:install
+
+ls /rails/db/migrate/*solid_cache* 2>/dev/null | grep -q . || \
+  bundle exec rails solid_cache:install
+
+ls /rails/db/migrate/*solid_cable* 2>/dev/null | grep -q . || \
+  bundle exec rails solid_cable:install
+
+# Create database and run all pending migrations
+bundle exec rails db:prepare
+
+exec "$@"

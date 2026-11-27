@@ -1,0 +1,44 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: handyman
+      POSTGRES_PASSWORD: handyman_local
+      POSTGRES_DB: handyman_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U handyman"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    command: bin/dev
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USERNAME: handyman
+      DB_PASSWORD: handyman_local
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      AI_MODEL_FAST: gemini-1.5-flash
+      AI_MODEL_VISION: gemini-1.5-pro
+      SECRET_KEY_BASE: dev_secret_key_not_for_production_replace_me
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_data:
+  bundle_cache:
