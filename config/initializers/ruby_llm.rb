@@ -4,5 +4,5 @@ RubyLLM.configure do |config|
   #
   # To list available Gemini model IDs:
   #   rails runner "puts RubyLLM.models.select { |m| m.id.to_s.include?('gemini') }.map(&:id)"
-  config.gemini_api_key = ENV.fetch("GOOGLE_API_KEY")
+  config.gemini_api_key = ENV["GOOGLE_API_KEY"]
 end
