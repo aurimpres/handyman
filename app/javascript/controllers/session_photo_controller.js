@@ -24,11 +24,21 @@ export default class extends Controller {
     const sessionUrl = uploadUrl.replace("/upload_photo", "")
 
     try {
-      await fetch(uploadUrl, {
+      const response = await fetch(uploadUrl, {
         method: "POST",
         headers: { "X-CSRF-Token": this.csrfToken },
         body: data
       })
+
+      if (response.status === 402) {
+        const json = await response.json().catch(() => null)
+        const upgradeUrl = response.headers.get("X-Upgrade-Url") || json?.upgrade_url
+        if (upgradeUrl) {
+          Turbo.visit(upgradeUrl, { action: "replace" })
+          return
+        }
+      }
+
       Turbo.visit(sessionUrl, { action: "replace" })
     } catch {
       Turbo.visit(sessionUrl, { action: "replace" })
