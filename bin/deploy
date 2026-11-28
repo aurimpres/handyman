@@ -35,7 +35,7 @@ ssh "$SERVER" bash << EOF
   mkdir -p tmp/pids tmp/cache tmp/sockets tmp/storage
 
   echo "-- Restart Puma via PM2 --"
-  pm2 restart handyman || RAILS_ENV=production pm2 start "bundle exec puma -C config/puma.rb" --name handyman
+  pm2 restart handyman || RAILS_ENV=production PORT=3001 pm2 start "bundle exec puma -C config/puma.rb" --name handyman
 
   echo "-- Done! --"
 EOF
