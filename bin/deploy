@@ -31,8 +31,11 @@ ssh "$SERVER" bash << EOF
   echo "-- Seed missing records --"
   RAILS_ENV=production bundle exec rails db:seed
 
+  echo "-- Ensure tmp dirs exist --"
+  mkdir -p tmp/pids tmp/cache tmp/sockets tmp/storage
+
   echo "-- Restart Puma via PM2 --"
-  pm2 restart handyman || pm2 start "bundle exec puma -C config/puma.rb" --name handyman
+  pm2 restart handyman || RAILS_ENV=production pm2 start "bundle exec puma -C config/puma.rb" --name handyman
 
   echo "-- Done! --"
 EOF
