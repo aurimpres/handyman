@@ -50,9 +50,8 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.handyman.rule=Host(`handyman.aurim-dev.space`)"
-      - "traefik.http.routers.handyman.entrypoints=websecure"
-      - "traefik.http.routers.handyman.tls=true"
-      - "traefik.http.services.handyman.loadbalancer.server.port=3000"
+      - "traefik.http.routers.handyman.entrypoints=web"
+      - "traefik.http.services.handyman.loadbalancer.server.port=3001"
       - "traefik.docker.network=proxy"
     networks:
       - default
