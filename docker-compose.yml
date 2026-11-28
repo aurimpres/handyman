@@ -16,6 +16,15 @@ services:
   mailcatcher:
     image: dockage/mailcatcher
     restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mailcatcher.rule=Host(`mail.aurim-dev.space`)"
+      - "traefik.http.routers.mailcatcher.entrypoints=web"
+      - "traefik.http.services.mailcatcher.loadbalancer.server.port=1080"
+      - "traefik.docker.network=proxy"
+    networks:
+      - default
+      - proxy
 
   web:
     build: .
