@@ -3,6 +3,7 @@ name: Build & Push Docker image
 on:
   push:
     branches: [master]
+    tags: ['v*']
 
 jobs:
   build:
@@ -21,14 +22,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/aurimpres/handyman
+          tags: |
+            type=semver,pattern={{raw}}
+            type=raw,value=latest
+            type=sha,prefix=,format=short,enable=${{ github.ref_type == 'branch' }}
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: |
-            ghcr.io/aurimpres/handyman:latest
-            ghcr.io/aurimpres/handyman:${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
 
       - name: Delete old versions
         uses: actions/delete-package-versions@v5
