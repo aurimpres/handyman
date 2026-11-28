@@ -32,6 +32,8 @@ services:
       GOOGLE_API_KEY: ${GOOGLE_API_KEY}
       AI_MODEL_FAST: gemini-3.5-flash-lite
       AI_MODEL_VISION: gemini-3.5-flash-lite
+      WHATSAPP_AI_API_URL: ${WHATSAPP_AI_API_URL:-http://host.docker.internal:3000}
+      WHATSAPP_AI_API_KEY: ${WHATSAPP_AI_API_KEY}
       SECRET_KEY_BASE: dev_secret_key_not_for_production_replace_me
       TAILWINDCSS_INSTALL_DIR: /usr/local/lib/tailwindcss
     depends_on:

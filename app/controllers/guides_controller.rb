@@ -2,6 +2,7 @@ class GuidesController < ApplicationController
   def index
     @guides = Guide.order(:title)
     @guides = @guides.by_category(params[:category]) if params[:category].present?
+    @identify_enabled = PartIdentifier.configured?
   end
 
   def show

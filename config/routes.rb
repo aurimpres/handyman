@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "guides#index"
+  post "identify", to: "part_identifications#create"
 
   resources :guides, only: %i[index show], param: :slug do
     resources :repair_sessions, only: %i[new create], shallow: true
