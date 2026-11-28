@@ -18,7 +18,7 @@ Aplicație web Rails 8 care ghidează utilizatorii pas cu pas prin reparații ca
 | Fișiere | Active Storage (local disk) |
 | AI | `ruby_llm` ≥ 2.x cu Google Gemini (AI Studio) |
 | Container | Docker + GitHub Container Registry (ghcr.io) |
-| Hosting | Hetzner — nginx (Cloudflare proxy) + Docker Compose |
+| Hosting | Hetzner — Traefik v3 (Cloudflare proxy) + Docker Compose |
 | PWA | manifest + service worker |
 
 ---
@@ -117,49 +117,34 @@ echo "TOKEN" | docker login ghcr.io -u aurimpres --password-stdin
 cd /opt/handyman && bash docker/setup.sh
 ```
 
-### nginx
+### Traefik — reverse proxy
 
-Handyman folosește **nginx instalat direct pe host** (nu în container), independent de alte servicii de pe server.
+Serverul folosește **Traefik v3** ca reverse proxy central, instalat la `/opt/traefik/`. Handyman nu expune niciun port pe host — containerul e pe rețeaua Docker externă `proxy` și declară rutarea prin label-uri în `docker-compose.yml`:
 
-Config: `/etc/nginx/sites-available/handyman` (symlink în `sites-enabled/`)
-
-```nginx
-server {
-    listen 80;
-    server_name handyman.aurim-dev.space;
-    client_max_body_size 50M;
-
-    root /var/www/handyman/public;
-
-    location ~* ^/assets/ {
-        expires 1y;
-        add_header Cache-Control public;
-        try_files $uri @rails;
-    }
-
-    location / {
-        proxy_pass http://127.0.0.1:3001;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location @rails {
-        proxy_pass http://127.0.0.1:3001;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
+```yaml
+networks:
+  - proxy
+labels:
+  - "traefik.enable=true"
+  - "traefik.http.routers.handyman.rule=Host(`handyman.aurim-dev.space`)"
+  - "traefik.http.routers.handyman.entrypoints=web"
+  - "traefik.http.services.handyman.loadbalancer.server.port=3000"
 ```
 
-**SSL:** gestionat de Cloudflare (Flexible mode) — nginx ascultă doar pe portul 80.
+**SSL:** Cloudflare Flexible — Traefik ascultă pe portul 80.
 
-**Port:** containerul Docker expune `3001` pe host (`docker-compose.yml`: `3001:3000`).
+**Rutare curentă pe server:**
 
-Reload după modificări:
+| Domeniu | Serviciu | Status |
+|---|---|---|
+| `handyman.aurim-dev.space` | handyman | activ |
+| `bot.aurim-dev.space` | whatsapp-ai | activ |
+| `aurim-dev.space` | plane-web | ⏳ în așteptare — echipa plane-web aplică integrarea Traefik |
+| `mail.aurim-dev.space` | mailcatcher (intern plane-web) | ⏳ în așteptare |
+
+Restart Traefik după modificări de config:
 ```bash
-nginx -t && systemctl reload nginx
+cd /opt/traefik && docker compose restart
 ```
 
 ---
