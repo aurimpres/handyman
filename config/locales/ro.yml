@@ -1,0 +1,28 @@
+ro:
+  errors:
+    messages:
+      blank: "nu poate fi gol"
+      empty: "nu poate fi gol"
+      invalid: "este invalid"
+      too_short:
+        one: "este prea scurt (minimum 1 caracter)"
+        other: "este prea scurt (minimum %{count} caractere)"
+      too_long:
+        one: "este prea lung (maximum 1 caracter)"
+        other: "este prea lung (maximum %{count} caractere)"
+      taken: "a fost deja utilizat"
+      not_a_number: "nu este un număr"
+
+  activerecord:
+    errors:
+      messages:
+        blank: "nu poate fi gol"
+        empty: "nu poate fi gol"
+        invalid: "este invalid"
+        taken: "a fost deja utilizat"
+        not_found: "nu a fost găsit"
+      models:
+        session_photo:
+          attributes:
+            image:
+              blank: "trebuie atașată o fotografie"

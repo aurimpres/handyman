@@ -139,8 +139,8 @@ labels:
 |---|---|---|
 | `handyman.aurim-dev.space` | handyman | activ |
 | `bot.aurim-dev.space` | whatsapp-ai | activ |
-| `aurim-dev.space` | plane-web | ⏳ în așteptare — echipa plane-web aplică integrarea Traefik |
-| `mail.aurim-dev.space` | mailcatcher (intern plane-web) | ⏳ în așteptare |
+| `aurim-dev.space` | plane-web | activ |
+| `mail.aurim-dev.space` | mailcatcher (intern plane-web) | activ |
 
 Restart Traefik după modificări de config:
 ```bash

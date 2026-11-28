@@ -5,16 +5,28 @@ export default class extends Controller {
 
   fileChanged() {
     const file = this.inputTarget.files[0]
-    if (!file || !this.hasPreviewTarget) return
-    this.previewTarget.src = URL.createObjectURL(file)
-    this.previewTarget.classList.remove("hidden")
+    if (!file) return
+
+    if (this.hasPreviewTarget) {
+      this.previewTarget.src = URL.createObjectURL(file)
+      this.previewTarget.classList.remove("hidden")
+    }
+
+    // Read into memory immediately — on iOS, the camera UI backgrounds the page
+    // and can invalidate the FileList by the time submit fires.
+    const reader = new FileReader()
+    reader.onload = () => {
+      this._blob = new Blob([reader.result], { type: file.type || "image/jpeg" })
+      this._fileName = file.name || "photo.jpg"
+    }
+    reader.readAsArrayBuffer(file)
   }
 
   async submit(event) {
     event.preventDefault()
 
-    const file = this.inputTarget.files[0]
-    if (!file) {
+    const hasFile = this._blob || this.inputTarget.files[0]
+    if (!hasFile) {
       this.showResult({ error: "Te rog selectează o fotografie." })
       return
     }
@@ -23,7 +35,12 @@ export default class extends Controller {
     this.resultTarget.classList.add("hidden")
 
     const data = new FormData()
-    data.append("image", file)
+    if (this._blob) {
+      data.append("image", this._blob, this._fileName)
+    } else {
+      data.append("image", this.inputTarget.files[0])
+    }
+
     const caption = this.hasCaptionTarget ? this.captionTarget.value.trim() : ""
     if (caption) data.append("caption", caption)
 
