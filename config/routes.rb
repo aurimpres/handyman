@@ -6,6 +6,11 @@ Rails.application.routes.draw do
   # Health check (Kamal)
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Auth
+  resource :session, only: %i[new create destroy]
+  resource :registration, only: %i[new create]
+  resource :password, only: %i[edit update]
+
   root "guides#index"
   post "identify", to: "part_identifications#create"
 

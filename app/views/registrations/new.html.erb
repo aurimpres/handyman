@@ -1,0 +1,49 @@
+<% content_for :title, "Cont nou" %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-bold mb-1">Creează cont</h1>
+    <p class="text-blue-200 text-sm">Gratuit. Creditele nu expiră.</p>
+  </div>
+
+  <div class="px-4 -mt-4">
+    <div class="card-padded mb-4">
+      <%= form_with model: @user, url: registrations_path do |f| %>
+        <% if @user.errors.any? %>
+          <div class="mb-3 p-3 bg-red-50 rounded-xl border border-red-100">
+            <% @user.errors.full_messages.each do |msg| %>
+              <p class="text-red-600 text-sm">⚠ <%= msg %></p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="space-y-3">
+          <div>
+            <%= f.label :email_address, "Email", class: "block text-sm font-medium text-slate-700 mb-1" %>
+            <%= f.email_field :email_address, required: true, autofocus: true,
+                autocomplete: "email",
+                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" %>
+          </div>
+          <div>
+            <%= f.label :password, "Parolă", class: "block text-sm font-medium text-slate-700 mb-1" %>
+            <%= f.password_field :password, required: true,
+                autocomplete: "new-password",
+                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" %>
+          </div>
+          <div>
+            <%= f.label :password_confirmation, "Confirmă parola", class: "block text-sm font-medium text-slate-700 mb-1" %>
+            <%= f.password_field :password_confirmation, required: true,
+                autocomplete: "new-password",
+                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" %>
+          </div>
+          <%= f.submit "Creează cont", class: "w-full btn bg-blue-600 text-white hover:bg-blue-700 py-3 rounded-xl font-medium cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+
+    <p class="text-center text-sm text-slate-500">
+      Ai deja cont?
+      <%= link_to "Autentifică-te", new_session_path, class: "text-blue-600 font-medium" %>
+    </p>
+  </div>
+</div>

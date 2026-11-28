@@ -1,4 +1,6 @@
 class PartIdentificationsController < ApplicationController
+  before_action :check_photo_credit
+
   def create
     unless PartIdentifier.configured?
       render json: { error: "Serviciul de identificare nu este configurat." },
@@ -11,6 +13,7 @@ class PartIdentificationsController < ApplicationController
     end
 
     result = PartIdentifier.new.identify(params[:image], caption: params[:caption])
+    consume_photo_credit
     render json: result
   rescue PartIdentifier::ApiError => e
     render json: { error: e.message }, status: :unprocessable_entity

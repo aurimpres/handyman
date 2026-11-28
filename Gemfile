@@ -30,6 +30,9 @@ gem "image_processing", "~> 1.2"
 # Deploy (optional – uncomment if switching to Docker/Kamal later)
 # gem "kamal", require: false
 
+# Auth
+gem "bcrypt", "~> 3.1"
+
 # Performance
 gem "bootsnap", require: false
 

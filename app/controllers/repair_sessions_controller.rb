@@ -1,6 +1,7 @@
 class RepairSessionsController < ApplicationController
   before_action :set_guide, only: %i[new create]
   before_action :set_session, only: %i[show update destroy advance_step retreat_step confirm_gate ask_ai upload_photo]
+  before_action :check_photo_credit, only: %i[upload_photo]
 
   def new
   end
@@ -63,6 +64,7 @@ class RepairSessionsController < ApplicationController
     photo = @session.session_photos.build(step: @session.current_step)
     photo.image.attach(params[:image])
     if photo.save
+      consume_photo_credit
       begin
         RepairAssistant.new(@session).ask(
           nil,
