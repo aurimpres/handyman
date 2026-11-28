@@ -33,6 +33,9 @@ gem "image_processing", "~> 1.2"
 # Auth
 gem "bcrypt", "~> 3.1"
 
+# Payments
+gem "stripe", "~> 13.0"
+
 # Performance
 gem "bootsnap", require: false
 

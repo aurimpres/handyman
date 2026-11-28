@@ -8,7 +8,7 @@
 
   <div class="px-4 -mt-4">
     <div class="card-padded mb-4">
-      <%= form_with model: @user, url: registrations_path do |f| %>
+      <%= form_with model: @user, url: registration_path do |f| %>
         <% if @user.errors.any? %>
           <div class="mb-3 p-3 bg-red-50 rounded-xl border border-red-100">
             <% @user.errors.full_messages.each do |msg| %>

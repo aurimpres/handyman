@@ -11,6 +11,12 @@ Rails.application.routes.draw do
   resource :registration, only: %i[new create]
   resource :password, only: %i[edit update]
 
+  # Payments
+  resources :checkouts, only: %i[new create] do
+    get :success, on: :collection
+  end
+  post "webhooks/stripe", to: "stripe_webhooks#create"
+
   root "guides#index"
   post "identify", to: "part_identifications#create"
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_181350) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -57,6 +57,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_181350) do
     t.index ["call_type"], name: "index_ai_calls_on_call_type"
     t.index ["created_at"], name: "index_ai_calls_on_created_at"
     t.index ["repair_session_id"], name: "index_ai_calls_on_repair_session_id"
+  end
+
+  create_table "auth_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "user_agent"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_auth_sessions_on_user_id"
+  end
+
+  create_table "checkouts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "stripe_session_id", null: false
+    t.integer "credits", null: false
+    t.boolean "fulfilled", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_session_id"], name: "index_checkouts_on_stripe_session_id", unique: true
+    t.index ["user_id"], name: "index_checkouts_on_user_id"
   end
 
   create_table "guide_tools", force: :cascade do |t|
@@ -303,9 +323,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_181350) do
     t.index ["name"], name: "index_tools_on_name", unique: true
   end
 
+  create_table "users", force: :cascade do |t|
+    t.string "email_address", null: false
+    t.string "password_digest", null: false
+    t.integer "credits", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_users_on_email_address", unique: true
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "ai_calls", "repair_sessions"
+  add_foreign_key "auth_sessions", "users"
+  add_foreign_key "checkouts", "users"
   add_foreign_key "guide_tools", "guides"
   add_foreign_key "guide_tools", "tools"
   add_foreign_key "repair_sessions", "guides"

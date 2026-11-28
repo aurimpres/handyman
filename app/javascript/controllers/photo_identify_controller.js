@@ -65,7 +65,10 @@ export default class extends Controller {
 
     if (data.error) {
       el.className = "mt-3 p-3 bg-red-50 rounded-xl border border-red-100"
-      el.innerHTML = `<p class="text-red-600 text-sm font-medium">⚠ ${this.escapeHtml(data.error)}</p>`
+      const btn = data.upgrade_url
+        ? `<a href="${data.upgrade_url}" class="inline-block mt-2 text-xs font-medium text-blue-600 underline">${data.upgrade_url.includes('registration') ? 'Creează cont gratuit →' : 'Cumpără credite →'}</a>`
+        : ""
+      el.innerHTML = `<p class="text-red-600 text-sm font-medium">⚠ ${this.escapeHtml(data.error)}</p>${btn}`
       return
     }
 
