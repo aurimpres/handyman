@@ -75,8 +75,31 @@ bin/dev   # Rails server + Tailwind watcher
 
 Orice push pe `master` declanșează GitHub Actions care:
 1. Construiește imaginea Docker
-2. O publică pe `ghcr.io/aurimpres/handyman:latest`
-3. Șterge versiunile fără tag (păstrează ultimele 2)
+2. O publică pe `ghcr.io/aurimpres/handyman:latest` + tag scurt SHA
+3. Șterge versiunile vechi (păstrează ultimele 3)
+
+### Versioning
+
+Releases se marchează cu tag-uri Git semantice (`vMAJOR.MINOR.PATCH`):
+
+```bash
+git tag v0.1.2
+git push origin v0.1.2
+```
+
+CI construiește automat și publică imaginea cu tag-ul versiunii:
+- `ghcr.io/aurimpres/handyman:latest`
+- `ghcr.io/aurimpres/handyman:v0.1.2`
+
+Serverul rulează întotdeauna `latest`. Tag-urile de versiune servesc ca referință și permit rollback:
+
+```bash
+# rollback la o versiune anterioară
+ssh root@2.31.146.0
+docker pull ghcr.io/aurimpres/handyman:v0.1.1
+docker tag ghcr.io/aurimpres/handyman:v0.1.1 ghcr.io/aurimpres/handyman:latest
+cd /opt/handyman && docker compose up -d
+```
 
 ### ⚠️ Assets — de ce trebuie compilate la build time
 
