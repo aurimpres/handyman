@@ -32,6 +32,7 @@
             <%= link_to edit_password_path, class: "text-xs text-blue-100 font-medium px-2 py-1 rounded-lg bg-blue-700/40 hover:bg-blue-700/60" do %>
               <%= current_user.credits %> credite
             <% end %>
+            <%= link_to "+ credite", new_checkout_path, class: "text-xs text-blue-100 font-medium px-2 py-1 rounded-lg bg-blue-700/40 hover:bg-blue-700/60" %>
             <%= button_to session_path, method: :delete, class: "text-xs text-blue-200 hover:text-white cursor-pointer bg-transparent border-0 p-0" do %>
               Ieși
             <% end %>
