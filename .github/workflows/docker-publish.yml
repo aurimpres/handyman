@@ -30,10 +30,9 @@ jobs:
             ghcr.io/aurimpres/handyman:latest
             ghcr.io/aurimpres/handyman:${{ github.sha }}
 
-      - name: Delete untagged versions
+      - name: Delete old versions
         uses: actions/delete-package-versions@v5
         with:
           package-name: handyman
           package-type: container
-          min-versions-to-keep: 2
-          delete-only-untagged-versions: true
+          min-versions-to-keep: 3
