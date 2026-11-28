@@ -39,6 +39,11 @@
       <% end %>
     </div>
 
+    <%= link_to new_checkout_path, class: "block card-padded text-center hover:border-blue-300 transition-all border-2 border-dashed border-slate-200" do %>
+      <p class="font-bold text-blue-600 mb-1">+ Cumpără credite</p>
+      <p class="text-xs text-slate-400">De la 9 RON · nu expiră</p>
+    <% end %>
+
     <div class="text-center">
       <%= button_to "Ieși din cont", session_path, method: :delete,
           class: "text-sm text-slate-400 hover:text-red-500 bg-transparent border-0 cursor-pointer" %>
