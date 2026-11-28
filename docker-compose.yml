@@ -7,8 +7,6 @@ services:
       POSTGRES_DB: handyman_development
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U handyman"]
       interval: 5s
