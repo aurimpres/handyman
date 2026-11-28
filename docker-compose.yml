@@ -19,7 +19,6 @@ services:
 
   web:
     build: .
-    command: bin/dev
     volumes:
       - .:/rails
       - bundle_cache:/usr/local/bundle
