@@ -1,1 +1,3 @@
 Stripe.api_key = ENV["STRIPE_SECRET_KEY"]
+
+FREE_ANALYSES_LIMIT = 3

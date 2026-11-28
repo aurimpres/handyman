@@ -5,7 +5,6 @@ class ApplicationController < ActionController::Base
 
   before_action :set_session_token
 
-  FREE_ANALYSES_LIMIT = 3
 
   private
 

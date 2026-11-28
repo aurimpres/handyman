@@ -1,0 +1,47 @@
+<% return unless Rails.env.development? %>
+<% free_used = session[:free_analyses_used].to_i %>
+
+<div id="dev-toolbar" style="position:fixed;bottom:16px;right:16px;z-index:9999;font-family:monospace;font-size:11px;width:220px;">
+  <details open>
+    <summary style="background:#1e293b;color:#94a3b8;padding:6px 10px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:bold;user-select:none;">
+      🛠 DEV
+      <span style="color:#38bdf8;">
+        <% if current_user %>
+          <%= current_user.email_address.split("@").first %> · <%= current_user.credits %> credite
+        <% else %>
+          guest · <%= free_used %>/<%= FREE_ANALYSES_LIMIT %> free
+        <% end %>
+      </span>
+    </summary>
+
+    <div style="background:#0f172a;color:#e2e8f0;padding:8px;border-radius:0 0 8px 8px;display:flex;flex-direction:column;gap:4px;">
+
+      <%# ── User state ── %>
+      <div style="color:#64748b;font-size:10px;padding:2px 0;">UTILIZATOR</div>
+
+      <% if current_user %>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <%= button_to "0 credite", test_set_credits_path(amount: 0), style: btn_style("#ef4444") %>
+          <%= button_to "5 credite", test_set_credits_path(amount: 5), style: btn_style("#f59e0b") %>
+          <%= button_to "20 credite", test_set_credits_path(amount: 20), style: btn_style("#22c55e") %>
+          <%= button_to "Logout", test_logout_path, style: btn_style("#6366f1") %>
+        </div>
+      <% else %>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <%= button_to "Login (0 cr)", test_login_path(credits: 0), style: btn_style("#ef4444") %>
+          <%= button_to "Login (5 cr)", test_login_path(credits: 5), style: btn_style("#f59e0b") %>
+          <%= button_to "Login (20 cr)", test_login_path(credits: 20), style: btn_style("#22c55e") %>
+        </div>
+      <% end %>
+
+      <%# ── Free analyses ── %>
+      <div style="color:#64748b;font-size:10px;padding:2px 0 0;">ANALIZE GRATUITE (<%= free_used %>/<%= FREE_ANALYSES_LIMIT %>)</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <%= button_to "Reset (0)", test_reset_free_path, style: btn_style("#475569") %>
+        <%= button_to "2 folosite", test_set_free_used_path(amount: 2), style: btn_style("#f59e0b") %>
+        <%= button_to "Epuizate", test_set_free_used_path(amount: FREE_ANALYSES_LIMIT), style: btn_style("#ef4444") %>
+      </div>
+
+    </div>
+  </details>
+</div>

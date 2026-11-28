@@ -54,5 +54,7 @@
     <main>
       <%= yield %>
     </main>
+
+    <%= render "testing/toolbar" if Rails.env.development? %>
   </body>
 </html>

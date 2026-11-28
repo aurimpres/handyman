@@ -17,6 +17,17 @@ Rails.application.routes.draw do
   end
   post "webhooks/stripe", to: "stripe_webhooks#create"
 
+  # Dev testing helpers (never reached in production — controller guards with Rails.env check)
+  if Rails.env.development?
+    scope "/_test" do
+      post "credits",       to: "testing#set_credits",      as: :test_set_credits
+      post "free_used",     to: "testing#set_free_used",    as: :test_set_free_used
+      post "login",         to: "testing#login_as_test_user", as: :test_login
+      post "logout",        to: "testing#logout",           as: :test_logout
+      post "reset_free",    to: "testing#reset_free",       as: :test_reset_free
+    end
+  end
+
   root "guides#index"
   post "identify", to: "part_identifications#create"
 
