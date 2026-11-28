@@ -6,7 +6,11 @@ class RegistrationsController < ApplicationController
   def create
     @user = User.new(registration_params)
     if @user.save
-      @user.generate_email_verification!
+      begin
+        @user.generate_email_verification!
+      rescue => e
+        Rails.logger.error "Email verification send failed: #{e.class}: #{e.message}"
+      end
       start_new_session_for @user
       redirect_to email_verification_path, notice: "Cont creat! Verifică emailul pentru a continua."
     else

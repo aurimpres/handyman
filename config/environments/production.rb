@@ -20,6 +20,13 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
 
   config.action_mailer.perform_caching = false
+  config.action_mailer.raise_delivery_errors = false
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: ENV.fetch("SMTP_ADDRESS", "localhost"),
+    port:    ENV.fetch("SMTP_PORT", 25).to_i
+  }
+  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "handyman.aurim-dev.space") }
 
   config.action_cable.url            = ENV["ACTION_CABLE_URL"]
   config.action_cable.allowed_request_origins = [ENV["APP_HOST"]]

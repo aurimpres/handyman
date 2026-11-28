@@ -70,6 +70,7 @@ async function networkFirst(request) {
     return await fetch(request);
   } catch {
     const cached = await caches.match(request);
-    return cached || caches.match("/offline");
+    if (cached) return cached;
+    return new Response("Offline", { status: 503, statusText: "Service Unavailable" });
   }
 }
