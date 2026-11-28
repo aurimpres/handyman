@@ -16,12 +16,12 @@ class CheckoutsController < ApplicationController
       line_items: [{
         price_data: {
           currency: "ron",
-          product_data: { name: "Handyman — #{pack[:name]} (#{pack[:label]})" },
+          product_data: { name: "Handyman — #{pack[:name]} (#{pack[:label]})", tax_code: "txcd_10000000" },
           unit_amount: pack[:amount]
         },
         quantity: 1
       }],
-      success_url: checkout_success_url(session_id: "{CHECKOUT_SESSION_ID}", pack: pack_key),
+      success_url: "#{success_checkouts_url(pack: pack_key)}&session_id={CHECKOUT_SESSION_ID}",
       cancel_url: new_checkout_url,
       metadata: { user_id: current_user.id, pack: pack_key, credits: pack[:credits] }
     )

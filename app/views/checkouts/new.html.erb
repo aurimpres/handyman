@@ -8,7 +8,7 @@
 
   <div class="px-4 -mt-4 space-y-3">
     <% @packs.each do |key, pack| %>
-      <%= form_with url: checkouts_path, method: :post do |f| %>
+      <%= form_with url: checkouts_path, method: :post, data: { turbo: false } do |f| %>
         <%= f.hidden_field :pack, value: key %>
         <button type="submit" class="w-full text-left card-padded hover:border-blue-300 hover:shadow-md transition-all cursor-pointer border-2 <%= key == 'standard' ? 'border-blue-500' : 'border-transparent' %>">
           <div class="flex items-center justify-between">

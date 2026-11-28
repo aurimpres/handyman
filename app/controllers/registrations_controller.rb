@@ -6,8 +6,9 @@ class RegistrationsController < ApplicationController
   def create
     @user = User.new(registration_params)
     if @user.save
+      @user.generate_email_verification!
       start_new_session_for @user
-      redirect_to root_path, notice: "Cont creat! Bine ai venit."
+      redirect_to email_verification_path, notice: "Cont creat! Verifică emailul pentru a continua."
     else
       render :new, status: :unprocessable_entity
     end

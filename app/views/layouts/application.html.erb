@@ -23,9 +23,9 @@
         <% if content_for?(:nav_back) %>
           <%= yield(:nav_back) %>
         <% end %>
-        <span class="app-nav__logo <%= content_for?(:nav_back) ? '' : '' %>">
+        <%= link_to root_path, class: "app-nav__logo" do %>
           🔧 <%= content_for?(:nav_title).present? ? yield(:nav_title) : "Handyman" %>
-        </span>
+        <% end %>
         <div class="ml-auto flex items-center gap-2">
           <%= yield(:nav_actions) if content_for?(:nav_actions) %>
           <% if authenticated? %>
@@ -46,8 +46,12 @@
     <%# ── Flash ── %>
     <%= turbo_frame_tag "flash" do %>
       <% flash.each do |type, message| %>
-        <div class="flash flash--<%= type %>" role="alert">
+        <div class="flash flash--<%= type %>" role="alert"
+             data-controller="flash">
           <%= message %>
+          <button data-action="click->flash#dismiss"
+                  style="float:right;background:none;border:0;cursor:pointer;font-size:1rem;line-height:1;opacity:0.6;"
+                  aria-label="Închide">×</button>
         </div>
       <% end %>
     <% end %>

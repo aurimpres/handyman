@@ -1,0 +1,36 @@
+<% content_for :title, "Verifică emailul" %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-bold mb-1">Verifică adresa de email</h1>
+    <p class="text-blue-200 text-sm"><%= current_user.email_address %></p>
+  </div>
+
+  <div class="px-4 -mt-4 space-y-4">
+    <div class="card-padded">
+      <p class="text-sm text-slate-600 mb-4">Am trimis un cod de 6 cifre și un link de verificare la adresa ta de email.</p>
+
+      <%= form_with url: email_verification_path, method: :patch do |f| %>
+        <div class="space-y-3">
+          <div>
+            <%= f.label :code, "Cod de verificare", class: "block text-sm font-medium text-slate-700 mb-1" %>
+            <%= f.text_field :code, maxlength: 6, autocomplete: "one-time-code", autofocus: true,
+                placeholder: "123456",
+                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-2xl tracking-widest text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-400" %>
+          </div>
+          <%= f.submit "Verifică", class: "w-full btn bg-blue-600 text-white hover:bg-blue-700 py-3 rounded-xl font-medium cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="text-center space-y-2">
+      <p class="text-sm text-slate-500">Nu ai primit emailul?</p>
+      <%= button_to "Retrimite codul", resend_email_verification_path, method: :post,
+          class: "text-sm text-blue-600 font-medium bg-transparent border-0 cursor-pointer" %>
+    </div>
+
+    <div class="text-center">
+      <%= link_to "Continuă fără verificare →", root_path, class: "text-xs text-slate-400" %>
+    </div>
+  </div>
+</div>

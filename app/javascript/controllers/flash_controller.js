@@ -1,11 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Auto-dismiss flash messages after 4 seconds
 export default class extends Controller {
   connect() {
-    this.timeout = setTimeout(() => this.element.remove(), 4000)
+    this.timeout = setTimeout(() => this.dismiss(), 5000)
   }
+
   disconnect() {
     clearTimeout(this.timeout)
+  }
+
+  dismiss() {
+    this.element.style.transition = "opacity 0.3s"
+    this.element.style.opacity = "0"
+    setTimeout(() => this.element.remove(), 300)
   }
 }

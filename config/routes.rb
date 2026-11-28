@@ -11,6 +11,21 @@ Rails.application.routes.draw do
   resource :registration, only: %i[new create]
   resource :password, only: %i[edit update]
 
+  # Email verification
+  resource :email_verification, only: %i[show update] do
+    get  :verify_by_token, on: :collection
+    post :resend,          on: :collection
+  end
+
+  # Password reset
+  resources :password_resets, only: %i[new create edit update] do
+    collection do
+      get  :check
+      post :verify_code
+      get  :verify_by_token
+    end
+  end
+
   # Payments
   resources :checkouts, only: %i[new create] do
     get :success, on: :collection

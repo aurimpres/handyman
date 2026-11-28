@@ -7,4 +7,57 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true,
                             format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :credits, numericality: { greater_than_or_equal_to: 0 }
+
+  # ── Email verification ──────────────────────────────────────────
+
+  def email_verified?
+    email_verified_at.present?
+  end
+
+  def generate_email_verification!
+    update!(
+      email_verification_code:  rand(100_000..999_999).to_s,
+      email_verification_token: SecureRandom.urlsafe_base64(32)
+    )
+    ::UserMailer.email_verification(self).deliver_now
+  end
+
+  def verify_email_by_code!(code)
+    return false if email_verification_code.blank? || email_verification_code != code.to_s.strip
+    update!(email_verified_at: Time.current, email_verification_code: nil, email_verification_token: nil)
+    true
+  end
+
+  def verify_email_by_token!(token)
+    return false if email_verification_token.blank? || email_verification_token != token
+    update!(email_verified_at: Time.current, email_verification_code: nil, email_verification_token: nil)
+    true
+  end
+
+  # ── Password reset ──────────────────────────────────────────────
+
+  def generate_password_reset!
+    update!(
+      password_reset_code:       rand(100_000..999_999).to_s,
+      password_reset_token:      SecureRandom.urlsafe_base64(32),
+      password_reset_expires_at: 1.hour.from_now
+    )
+    ::UserMailer.password_reset(self).deliver_now
+  end
+
+  def password_reset_valid?
+    password_reset_expires_at.present? && password_reset_expires_at > Time.current
+  end
+
+  def verify_password_reset_code!(code)
+    password_reset_valid? && password_reset_code == code.to_s.strip
+  end
+
+  def verify_password_reset_token!(token)
+    password_reset_valid? && password_reset_token == token
+  end
+
+  def clear_password_reset!
+    update!(password_reset_code: nil, password_reset_token: nil, password_reset_expires_at: nil)
+  end
 end

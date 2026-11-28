@@ -31,6 +31,9 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  // Never intercept external requests (e.g. Stripe checkout)
+  if (url.origin !== self.location.origin) return;
+
   // Cache guide pages for offline use
   if (url.pathname.startsWith("/guides/")) {
     event.respondWith(staleWhileRevalidate(GUIDE_CACHE, request));
