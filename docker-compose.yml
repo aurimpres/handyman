@@ -46,7 +46,7 @@ services:
       WHATSAPP_AI_API_KEY: ${WHATSAPP_AI_API_KEY}
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev_secret_key_not_for_production_replace_me}
       TAILWINDCSS_INSTALL_DIR: /usr/local/lib/tailwindcss
-      SMTP_HOST: mailcatcher
+      SMTP_ADDRESS: mailcatcher
       SMTP_PORT: "1025"
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-pk_test_placeholder}
