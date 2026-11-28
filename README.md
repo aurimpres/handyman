@@ -117,7 +117,11 @@ echo "TOKEN" | docker login ghcr.io -u aurimpres --password-stdin
 cd /opt/handyman && bash docker/setup.sh
 ```
 
-### nginx (în containerul Plane, `/opt/plane-web/docker/nginx-proxy.conf`)
+### nginx
+
+Handyman folosește **nginx instalat direct pe host** (nu în container), independent de alte servicii de pe server.
+
+Config: `/etc/nginx/sites-available/handyman` (symlink în `sites-enabled/`)
 
 ```nginx
 server {
@@ -125,17 +129,38 @@ server {
     server_name handyman.aurim-dev.space;
     client_max_body_size 50M;
 
+    root /var/www/handyman/public;
+
+    location ~* ^/assets/ {
+        expires 1y;
+        add_header Cache-Control public;
+        try_files $uri @rails;
+    }
+
     location / {
-        proxy_pass http://172.18.0.1:3001;
+        proxy_pass http://127.0.0.1:3001;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
+
+    location @rails {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 }
 ```
 
-**SSL:** gestionat de Cloudflare (Flexible mode) — nu este nevoie de cert pe server.
+**SSL:** gestionat de Cloudflare (Flexible mode) — nginx ascultă doar pe portul 80.
+
+**Port:** containerul Docker expune `3001` pe host (`docker-compose.yml`: `3001:3000`).
+
+Reload după modificări:
+```bash
+nginx -t && systemctl reload nginx
+```
 
 ---
 
