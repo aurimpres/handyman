@@ -17,5 +17,5 @@ test:
 
 production:
   <<: *default
-  database: <%= ENV["DB_NAME"] %>
+  database: handyman_production
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 10 } %>
