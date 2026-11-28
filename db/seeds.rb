@@ -1,4 +1,5 @@
 puts "Seeding guides..."
+load Rails.root.join("db/seeds/guides_generated.rb")
 
 prize = Guide.find_or_create_by!(slug: "inlocuire-priza") do |g|
   g.title              = "Înlocuire priză electrică"
