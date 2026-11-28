@@ -25,7 +25,7 @@ services:
     ports:
       - "3002:3000"
     environment:
-      RAILS_ENV: development
+      RAILS_ENV: ${RAILS_ENV:-production}
       DB_HOST: db
       DB_PORT: "5432"
       DB_USERNAME: handyman
@@ -35,7 +35,7 @@ services:
       AI_MODEL_VISION: gemini-3.5-flash-lite
       WHATSAPP_AI_API_URL: ${WHATSAPP_AI_API_URL:-http://host.docker.internal:3000}
       WHATSAPP_AI_API_KEY: ${WHATSAPP_AI_API_KEY}
-      SECRET_KEY_BASE: dev_secret_key_not_for_production_replace_me
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev_secret_key_not_for_production_replace_me}
       TAILWINDCSS_INSTALL_DIR: /usr/local/lib/tailwindcss
       SMTP_HOST: mailcatcher
       SMTP_PORT: "1025"
@@ -47,7 +47,22 @@ services:
         condition: service_healthy
     stdin_open: true
     tty: true
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.handyman.rule=Host(`handyman.aurim-dev.space`)"
+      - "traefik.http.routers.handyman.entrypoints=websecure"
+      - "traefik.http.routers.handyman.tls=true"
+      - "traefik.http.services.handyman.loadbalancer.server.port=3000"
+      - "traefik.docker.network=proxy"
+    networks:
+      - default
+      - proxy
 
 volumes:
   postgres_data:
   bundle_cache:
+
+networks:
+  default: {}
+  proxy:
+    external: true
