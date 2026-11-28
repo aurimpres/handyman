@@ -15,6 +15,7 @@ ssh "$SERVER" bash << EOF
 
   echo "-- Pull latest code --"
   git fetch origin
+  git checkout -- .
   git checkout $BRANCH
   git pull origin $BRANCH
 
