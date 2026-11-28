@@ -37,7 +37,7 @@ ssh "$SERVER" bash << EOF
   echo "-- Restart Puma via PM2 --"
   chmod +x bin/puma_start
   pm2 delete handyman 2>/dev/null || true
-  RAILS_ENV=production PORT=3001 pm2 start bin/puma_start --name handyman
+  pm2 start bin/puma_start --name handyman --interpreter bash
   pm2 save
 
   echo "-- Done! --"

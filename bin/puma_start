@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Wrapper so PM2 (which doesn't load .env) gets all env vars before starting Puma.
+cd "$(dirname "$0")/.."
 set -a
-source "$(dirname "$0")/../.env"
+source .env
 set +a
+export RAILS_ENV=production
+export PORT=3001
 exec bundle exec puma -C config/puma.rb
