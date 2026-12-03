@@ -1,0 +1,51 @@
+<footer class="site-footer">
+  <div class="px-6 py-8 space-y-7">
+    <div>
+      <p class="text-white font-black text-lg tracking-tight">🔧 Handyman</p>
+      <p class="text-slate-400 text-sm mt-1.5 max-w-xs leading-relaxed">
+        Ghiduri pas cu pas pentru reparații casnice, cu ajutor AI.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6">
+      <div>
+        <p class="footer-head">Navigare</p>
+        <ul class="space-y-2 text-sm">
+          <li><%= link_to "Acasă", root_path %></li>
+          <li><%= link_to "Toate ghidurile", catalog_path %></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-head">Categorii</p>
+        <ul class="space-y-2 text-sm">
+          <li><%= link_to "⚡ Electric", catalog_path(category: "electric") %></li>
+          <li><%= link_to "🔩 Instalații", catalog_path(category: "instalatii") %></li>
+          <li><%= link_to "🛠 Altele", catalog_path(category: "altele") %></li>
+        </ul>
+      </div>
+    </div>
+
+    <% if @footer_guides&.any? %>
+      <div>
+        <p class="footer-head">Cele mai bune ghiduri</p>
+        <ul class="space-y-2.5 text-sm">
+          <% @footer_guides.each do |guide| %>
+            <li class="flex items-center justify-between gap-3">
+              <%= link_to guide.title, guide_path(guide), class: "truncate" %>
+              <% if guide.reviews_count.positive? %>
+                <span class="shrink-0 text-xs text-amber-400 font-semibold">
+                  ★ <%= number_with_precision(guide.average_rating, precision: 1) %>
+                </span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="pt-5 border-t border-white/10 text-xs text-slate-500 leading-relaxed">
+      <p>© <%= Date.current.year %> Handyman</p>
+      <p class="mt-1">Ghidurile sunt orientative. Pentru lucrări cu risc, apelează la un specialist autorizat.</p>
+    </div>
+  </div>
+</footer>

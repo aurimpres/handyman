@@ -62,6 +62,9 @@
 
     <main>
       <%= yield %>
+      <% if content_for?(:show_footer) %>
+        <%= render "shared/footer" %>
+      <% end %>
     </main>
 
     <% unless content_for?(:no_bottom_nav) %>
