@@ -280,4 +280,22 @@ namespace :guides do
     puts ""
     puts "Total: #{GUIDE_TOPICS.size} topics | Existing: #{Guide.count} guides in DB"
   end
+
+  desc "Backfill guide embeddings (set FORCE=1 to re-embed every guide)"
+  task embed: :environment do
+    scope = ENV["FORCE"] == "1" ? Guide.all : Guide.where(embedding: nil)
+    total = scope.count
+    puts "Embedding #{total} guide(s)..."
+
+    scope.find_each.with_index(1) do |guide, i|
+      guide.refresh_embedding!
+      print "."
+      $stdout.flush
+    rescue => e
+      warn "\n  ! #{guide.slug}: #{e.class}: #{e.message}"
+    end
+
+    puts ""
+    puts "Done. #{Guide.where.not(embedding: nil).count}/#{Guide.count} guides have embeddings."
+  end
 end

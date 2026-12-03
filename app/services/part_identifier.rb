@@ -49,6 +49,38 @@ class PartIdentifier
     raise ApiError, "Răspuns invalid de la serviciul de identificare"
   end
 
+  # Returns { "status" => "ok"|"unclear", "message" => "..." }
+  def ask_text(text)
+    t0  = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    uri = URI("#{@base_url}/api/ask")
+
+    http_response = Net::HTTP.start(uri.host, uri.port,
+                                    use_ssl: uri.scheme == "https",
+                                    read_timeout: 30, open_timeout: 10) do |http|
+      req = Net::HTTP::Post.new(uri.request_uri)
+      req["x-api-key"]    = @api_key
+      req["Content-Type"] = "application/json"
+      req.body = JSON.generate(text: text.to_s)
+      http.request(req)
+    end
+
+    ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - t0) * 1000).round
+    log_call(ms: ms, status_code: http_response.code.to_i, call_type: "ask")
+
+    case http_response.code.to_i
+    when 200
+      JSON.parse(http_response.body)
+    when 400
+      raise ApiError, "Întrebarea lipsește din request"
+    when 403
+      raise ApiError, "API key invalid sau lipsă"
+    else
+      raise ApiError, "Eroare API (#{http_response.code})"
+    end
+  rescue JSON::ParserError
+    raise ApiError, "Răspuns invalid de la serviciul AI"
+  end
+
   private
 
   def build_body(image_file, caption, boundary)
@@ -74,10 +106,10 @@ class PartIdentifier
     body
   end
 
-  def log_call(ms:, status_code:)
+  def log_call(ms:, status_code:, call_type: "identify")
     AiCall.create!(
       model:                "whatsapp-ai",
-      call_type:            "identify",
+      call_type:            call_type,
       duration_ms:          ms,
       input_tokens:         0,
       output_tokens:        0,

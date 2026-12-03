@@ -5,16 +5,15 @@ class RepairAssistantTest < ActiveSupport::TestCase
     @assistant = RepairAssistant.new
   end
 
-  test "ask raises NotImplementedError before Stage 4" do
-    assert_raises(NotImplementedError) { @assistant.ask("test") }
-  end
-
-  test "identify_guide raises NotImplementedError before Stage 4" do
-    assert_raises(NotImplementedError) { @assistant.identify_guide("baterie chiuveta") }
-  end
-
-  test "embed raises NotImplementedError before Stage 5" do
-    assert_raises(NotImplementedError) { @assistant.embed("test") }
+  test "embed returns a 768-dim vector matching the guides.embedding column" do
+    fake     = Struct.new(:vectors).new(Array.new(768, 0.01))
+    original = RubyLLM.method(:embed)
+    RubyLLM.define_singleton_method(:embed) { |*, **| fake }
+    begin
+      assert_equal 768, @assistant.embed("robinet care picură").length
+    ensure
+      RubyLLM.define_singleton_method(:embed, original)
+    end
   end
 
   test "RESPONSE_SCHEMA contains required fields" do

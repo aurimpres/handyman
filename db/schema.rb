@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -102,6 +102,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_000005) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "description"
+    t.integer "reviews_count", default: 0, null: false
+    t.decimal "average_rating", precision: 3, scale: 2, default: "0.0", null: false
     t.index ["category"], name: "index_guides_on_category"
     t.index ["slug"], name: "index_guides_on_slug", unique: true
   end
@@ -117,6 +119,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_000005) do
     t.index ["guide_id"], name: "index_repair_sessions_on_guide_id"
     t.index ["session_token"], name: "index_repair_sessions_on_session_token", unique: true
     t.index ["status"], name: "index_repair_sessions_on_status"
+  end
+
+  create_table "reviews", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "guide_id", null: false
+    t.integer "rating", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guide_id"], name: "index_reviews_on_guide_id"
+    t.index ["user_id", "guide_id"], name: "index_reviews_on_user_id_and_guide_id", unique: true
+    t.index ["user_id"], name: "index_reviews_on_user_id"
   end
 
   create_table "session_photos", force: :cascade do |t|
@@ -348,6 +362,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_000005) do
   add_foreign_key "guide_tools", "guides"
   add_foreign_key "guide_tools", "tools"
   add_foreign_key "repair_sessions", "guides"
+  add_foreign_key "reviews", "guides"
+  add_foreign_key "reviews", "users"
   add_foreign_key "session_photos", "repair_sessions"
   add_foreign_key "session_photos", "steps"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade

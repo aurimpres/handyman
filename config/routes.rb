@@ -45,8 +45,10 @@ Rails.application.routes.draw do
 
   root "guides#index"
   post "identify", to: "part_identifications#create"
+  post "search",   to: "searches#create"
 
   resources :guides, only: %i[index show], param: :slug do
+    resource :review, only: %i[create destroy]
     resources :repair_sessions, only: %i[new create], shallow: true
   end
 

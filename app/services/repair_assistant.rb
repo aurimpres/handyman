@@ -68,12 +68,17 @@ class RepairAssistant
     result
   end
 
-  def identify_guide(description, photo_blob: nil)
-    raise NotImplementedError, "Semantic search added in Etapa 5"
-  end
+  # Embeds text with Gemini and returns a 768-dim vector matching the
+  # guides.embedding column. Reduced-dimension output is fine for cosine.
+  EMBEDDING_DIMENSIONS = 768
 
   def embed(text)
-    raise NotImplementedError, "Semantic search added in Etapa 5"
+    RubyLLM.embed(
+      text.to_s,
+      model:      model_embedding,
+      provider:   :gemini,
+      dimensions: EMBEDDING_DIMENSIONS
+    ).vectors
   end
 
   private
@@ -108,6 +113,10 @@ class RepairAssistant
 
   def model_vision
     ENV.fetch("AI_MODEL_VISION", "gemini-1.5-pro")
+  end
+
+  def model_embedding
+    ENV.fetch("AI_MODEL_EMBEDDING", "gemini-embedding-001")
   end
 
   def validate_response!(hash)
