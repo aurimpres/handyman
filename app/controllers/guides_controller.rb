@@ -1,5 +1,8 @@
 class GuidesController < ApplicationController
   LANDING_LIMIT = 5
+  FOOTER_LIMIT  = 5
+
+  before_action :set_footer_guides, only: %i[index catalog show]
 
   def index
     @guides = Guide.best_rated.includes(:steps)
@@ -26,5 +29,11 @@ class GuidesController < ApplicationController
     @guide       = Guide.find_by_slug!(params[:slug])
     @reviews     = @guide.reviews.includes(:user).order(created_at: :desc)
     @user_review = current_user && @guide.reviews.find_by(user: current_user)
+  end
+
+  private
+
+  def set_footer_guides
+    @footer_guides = Guide.best_rated.limit(FOOTER_LIMIT)
   end
 end
