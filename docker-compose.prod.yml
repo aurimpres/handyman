@@ -1,0 +1,78 @@
+# Production compose — runs the prebuilt ghcr image (no local build, no source mount).
+# Deploy on the server with:  docker compose -f docker-compose.prod.yml up -d
+# (docker-compose.yml is the DEV compose: build + source mount + localhost.)
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: handyman
+      POSTGRES_PASSWORD: handyman_local
+      POSTGRES_DB: handyman_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U handyman"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailcatcher:
+    image: dockage/mailcatcher
+    restart: unless-stopped
+    ports:
+      - "1026:1025"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mailcatcher.rule=Host(`mail.aurim-dev.space`)"
+      - "traefik.http.routers.mailcatcher.entrypoints=web"
+      - "traefik.http.routers.mailcatcher.priority=100"
+      - "traefik.http.services.mailcatcher.loadbalancer.server.port=1080"
+      - "traefik.docker.network=proxy"
+    networks:
+      - default
+      - proxy
+
+  web:
+    image: ghcr.io/aurimpres/handyman:latest
+    restart: unless-stopped
+    environment:
+      RAILS_ENV: production
+      RAILS_SERVE_STATIC_FILES: "true"
+      RAILS_LOG_TO_STDOUT: "true"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USERNAME: handyman
+      DB_PASSWORD: handyman_local
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      AI_MODEL_FAST: gemini-3.5-flash-lite
+      AI_MODEL_VISION: gemini-3.5-flash-lite
+      WHATSAPP_AI_API_URL: ${WHATSAPP_AI_API_URL}
+      WHATSAPP_AI_API_KEY: ${WHATSAPP_AI_API_KEY}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      TAILWINDCSS_INSTALL_DIR: /usr/local/lib/tailwindcss
+      SMTP_ADDRESS: mailcatcher
+      SMTP_PORT: "1025"
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.handyman.rule=Host(`handyman.aurim-dev.space`)"
+      - "traefik.http.routers.handyman.entrypoints=web"
+      - "traefik.http.services.handyman.loadbalancer.server.port=3000"
+      - "traefik.docker.network=proxy"
+    networks:
+      - default
+      - proxy
+
+volumes:
+  postgres_data:
+
+networks:
+  default: {}
+  proxy:
+    external: true
