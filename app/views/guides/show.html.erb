@@ -19,12 +19,8 @@
         <h1 class="text-2xl font-bold leading-snug"><%= @guide.title %></h1>
       </div>
     </div>
-    <p class="text-blue-100 text-sm leading-relaxed mb-4"><%= @guide.description %></p>
-    <div class="flex gap-5 text-sm text-blue-200 font-medium">
-      <span>⏱ <%= @guide.estimated_time %> min</span>
-      <span>📊 <%= @guide.difficulty %></span>
-      <span>🔢 <%= @guide.steps.count %> pași</span>
-    </div>
+    <p class="text-white/80 text-sm leading-relaxed mb-4"><%= @guide.description %></p>
+    <%= render "guides/meta", guide: @guide, light: true %>
   </div>
 
   <div class="px-4 mt-5 space-y-3">
