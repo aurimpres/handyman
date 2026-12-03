@@ -44,6 +44,7 @@ Rails.application.routes.draw do
   end
 
   root "guides#index"
+  get  "ghiduri",  to: "guides#catalog", as: :catalog
   post "identify", to: "part_identifications#create"
   post "search",   to: "searches#create"
 

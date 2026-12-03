@@ -1,0 +1,21 @@
+<div class="meta-row <%= 'meta-row--light' if local_assigns[:light] %>">
+  <span title="Durată">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 1.5"/>
+    </svg>
+    <%= guide.estimated_time %> min
+  </span>
+  <span title="Dificultate">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" d="M5 20v-4M12 20V9M19 20V4"/>
+    </svg>
+    <%= guide.difficulty %>
+  </span>
+  <span title="Pași">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h11M8 12h11M8 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+    </svg>
+    <%= guide.steps.size %> pași
+  </span>
+</div>

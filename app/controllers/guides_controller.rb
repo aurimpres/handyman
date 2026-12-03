@@ -2,10 +2,24 @@ class GuidesController < ApplicationController
   LANDING_LIMIT = 5
 
   def index
-    @guides = Guide.best_rated
+    @guides = Guide.best_rated.includes(:steps)
     @guides = @guides.by_category(params[:category]) if params[:category].present?
     @guides = @guides.limit(LANDING_LIMIT)
     @identify_enabled = PartIdentifier.configured?
+  end
+
+  # Full browsable catalog: all guides, filterable by category and text search.
+  def catalog
+    @guides = Guide.best_rated.includes(:steps)
+    @guides = @guides.by_category(params[:category]) if params[:category].present?
+
+    if (q = params[:q].to_s.strip).present?
+      @query  = q
+      like    = "%#{q}%"
+      @guides = @guides.where("title ILIKE :q OR description ILIKE :q", q: like)
+    end
+
+    @total = @guides.size
   end
 
   def show
