@@ -1,12 +1,13 @@
 #!/bin/bash
-# Pull latest image and restart — same as Plane-web's update.sh
+# Pull the latest prod image (ghcr) and restart.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${ROOT_DIR}"
 
-docker compose pull web
-docker compose up -d
+COMPOSE="docker compose -f docker-compose.prod.yml"
+$COMPOSE pull web
+$COMPOSE up -d
 
 echo "Done. Handyman updated and restarted."
