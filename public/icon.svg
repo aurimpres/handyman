@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="32" fill="#2563eb"/>
-  <text x="96" y="130" font-size="110" text-anchor="middle" fill="white">🔧</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#2b2d31"/>
+  <g transform="translate(96 96) scale(1.15) translate(-60 -60)">
+    <g transform="rotate(-40 60 60)">
+      <rect x="55" y="30" width="10" height="50" rx="5" fill="#f4c20d"/>
+      <circle cx="60" cy="26" r="15" fill="#f4c20d"/>
+      <rect x="53.5" y="3" width="13" height="20" rx="3" fill="#2b2d31"/>
+      <circle cx="60" cy="88" r="13" fill="#f4c20d"/>
+      <circle cx="60" cy="88" r="5.5" fill="#2b2d31"/>
+    </g>
+  </g>
 </svg>

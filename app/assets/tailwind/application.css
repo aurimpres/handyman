@@ -2,11 +2,11 @@
 
 /* ── Design tokens ─────────────────────────────────────────── */
 @theme {
-  --color-brand-50:  #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  --color-brand-50:  #fffbeb;
+  --color-brand-100: #fef3c7;
+  --color-brand-500: #f4c20d;
+  --color-brand-600: #e0a500;
+  --color-brand-700: #b45309;
   --color-danger:    #dc2626;
   --color-warning:   #d97706;
   --color-success:   #16a34a;
@@ -37,7 +37,7 @@ body {
          flex items-center px-4 gap-3;
   height: var(--nav-h);
 }
-.app-nav__logo { @apply text-blue-600 font-black text-lg tracking-tight; }
+.app-nav__logo { @apply text-slate-900 font-black text-lg tracking-tight; }
 .app-nav__back { @apply -ml-1 p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition; }
 
 /* ── Page shell ─────────────────────────────────────────────── */
@@ -64,7 +64,7 @@ body {
 /* ── Cards ──────────────────────────────────────────────────── */
 .card        { @apply bg-white rounded-3xl border border-slate-100; box-shadow: var(--shadow-soft); }
 .card-padded { @apply bg-white rounded-3xl border border-slate-100 p-5; box-shadow: var(--shadow-soft); }
-.card-ai--ok { @apply rounded-2xl border p-4 bg-blue-50 border-blue-100; }
+.card-ai--ok { @apply rounded-2xl border p-4 bg-amber-50 border-amber-100; }
 .card-ai--stop { @apply rounded-2xl border p-4 bg-red-50 border-red-200; }
 
 /* ── Category chips ─────────────────────────────────────────── */
@@ -75,9 +75,9 @@ body {
 /* ── Category pill ──────────────────────────────────────────── */
 .cat-pill { @apply inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full; }
 .cat-pill::before { content: ""; @apply w-1.5 h-1.5 rounded-full; background: currentColor; }
-.cat-pill--electric   { @apply bg-amber-50 text-amber-600; }
-.cat-pill--instalatii { @apply bg-sky-50 text-sky-600; }
-.cat-pill--altele     { @apply bg-violet-50 text-violet-600; }
+.cat-pill--electric,
+.cat-pill--instalatii,
+.cat-pill--altele { @apply bg-amber-50 text-amber-700; }
 
 /* ── Guide card ─────────────────────────────────────────────── */
 .guide-card { @apply bg-white rounded-3xl border border-slate-100 flex flex-col overflow-hidden transition-all active:scale-[0.98]; box-shadow: var(--shadow-soft); }
@@ -92,7 +92,7 @@ body {
 
 /* ── Step card ──────────────────────────────────────────────── */
 .step-card  { @apply bg-white rounded-2xl border border-slate-100 shadow-sm p-5; }
-.step-num   { @apply text-xs font-bold uppercase tracking-widest text-blue-500 mb-1; }
+.step-num   { @apply text-xs font-bold uppercase tracking-widest text-amber-600 mb-1; }
 .step-title { @apply text-xl font-bold text-slate-900 mb-2 leading-snug; }
 .step-body  { @apply text-slate-600 leading-relaxed; }
 
@@ -126,10 +126,7 @@ body.has-bottom-nav main {
 /* ── Category tile (Shifa-style) ────────────────────────────── */
 .cat-tile { @apply flex flex-col gap-3 bg-white rounded-3xl p-4 transition-all active:scale-95; box-shadow: var(--shadow-soft); }
 .cat-tile:hover { @apply -translate-y-0.5; }
-.cat-tile__icon { @apply w-11 h-11 rounded-2xl flex items-center justify-center text-xl; }
-.cat-tile__icon--electric   { @apply bg-amber-100; }
-.cat-tile__icon--instalatii { @apply bg-sky-100; }
-.cat-tile__icon--altele     { @apply bg-violet-100; }
+.cat-tile__icon { @apply w-11 h-11 rounded-2xl flex items-center justify-center bg-amber-100 text-amber-700; }
 .cat-tile__label { @apply text-sm font-bold text-slate-800; }
 
 /* ── Bottom session nav ─────────────────────────────────────── */
@@ -141,7 +138,7 @@ body.has-bottom-nav main {
 
 /* ── Progress ───────────────────────────────────────────────── */
 .progress-wrap { @apply h-1.5 bg-slate-100 rounded-full overflow-hidden; }
-.progress-fill { @apply h-full bg-blue-600 transition-all duration-500 ease-out; }
+.progress-fill { @apply h-full bg-amber-500 transition-all duration-500 ease-out; }
 
 /* ── Flash ──────────────────────────────────────────────────── */
 .flash         { @apply fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg text-white font-medium text-sm max-w-xs w-full text-center; }
@@ -151,27 +148,27 @@ body.has-bottom-nav main {
 /* ── Hero header ────────────────────────────────────────────── */
 .hero-header {
   @apply text-white px-5 pb-10 pt-7 relative overflow-hidden;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #4338ca 100%);
+  background: linear-gradient(135deg, #32343a 0%, #232428 100%);
   border-bottom-left-radius: 2rem;
   border-bottom-right-radius: 2rem;
 }
 .hero-header::after {
   content: "";
   @apply absolute -top-16 -right-16 w-56 h-56 rounded-full pointer-events-none;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(244, 194, 13, 0.26) 0%, transparent 70%);
 }
 .hero-header > * { @apply relative z-10; }
 
-/* Rounded hero card (Shifa-style) */
+/* Rounded hero card */
 .hero-card {
   @apply text-white rounded-3xl px-6 py-7 relative overflow-hidden;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #4338ca 100%);
-  box-shadow: 0 16px 40px -16px rgba(79, 70, 229, 0.55);
+  background: linear-gradient(135deg, #32343a 0%, #232428 100%);
+  box-shadow: 0 16px 40px -16px rgba(15, 23, 42, 0.5);
 }
 .hero-card::after {
   content: "";
-  @apply absolute -top-16 -right-12 w-52 h-52 rounded-full pointer-events-none;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+  @apply absolute -top-16 -right-12 w-56 h-56 rounded-full pointer-events-none;
+  background: radial-gradient(circle, rgba(244, 194, 13, 0.28) 0%, transparent 70%);
 }
 .hero-card > * { @apply relative z-10; }
 
@@ -192,4 +189,4 @@ body.has-bottom-nav main {
 .photo-thumb { @apply w-20 h-20 object-cover rounded-xl border-2 border-white shadow-sm flex-none; }
 
 /* ── Camera button ──────────────────────────────────────────── */
-.camera-btn { @apply flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600 border border-dashed border-slate-300 hover:border-blue-400 rounded-xl px-4 py-3 w-full justify-center transition-colors; }
+.camera-btn { @apply flex items-center gap-2 text-sm text-slate-500 hover:text-amber-700 border border-dashed border-slate-300 hover:border-amber-400 rounded-xl px-4 py-3 w-full justify-center transition-colors; }

@@ -1,4 +1,4 @@
-// Service Worker – Handyman Guide
+// Service Worker – Cum Dreg
 // Cache-first strategy for guide pages visited by the user.
 
 const CACHE_VERSION = "v1";

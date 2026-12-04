@@ -4,12 +4,17 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   before_action :set_session_token
+  before_action :set_current_host
 
 
   private
 
   def set_session_token
     session[:token] ||= SecureRandom.urlsafe_base64(24)
+  end
+
+  def set_current_host
+    Current.host = request.host
   end
 
   def current_session_token
