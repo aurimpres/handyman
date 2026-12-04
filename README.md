@@ -1,8 +1,9 @@
-# Handyman Guide
+# Cum Dreg
 
-Aplicație web Rails 8 care ghidează utilizatorii pas cu pas prin reparații casnice simple, cu analiză AI a pozelor prin Google Gemini (AI Studio).
+Aplicație web Rails 8 care ghidează utilizatorii pas cu pas prin reparații casnice, cu asistență AI prin Google Gemini (AI Studio). Marca **Cum Dreg** („cum dreg [ceva]” = how do I fix it).
 
-**Live:** https://handyman.aurim-dev.space
+**Producție:** https://cumdreg.ro · **Staging:** https://handyman.aurim-dev.space
+(aceeași aplicație, servită pe ambele domenii — vezi *Domenii & medii* mai jos.)
 
 ---
 
@@ -73,10 +74,12 @@ bin/dev   # Rails server + Tailwind watcher
 
 ### Flux CI/CD
 
-Orice push pe `master` declanșează GitHub Actions care:
-1. Construiește imaginea Docker
-2. O publică pe `ghcr.io/aurimpres/handyman:latest` + tag scurt SHA
+Imaginea Docker se construiește la **tag-uri de versiune** (`v*`), **nu** la push pe `master`:
+1. `git tag vX.Y.Z && git push origin vX.Y.Z`
+2. GitHub Actions construiește și publică `ghcr.io/aurimpres/handyman:latest` + `:vX.Y.Z`
 3. Șterge versiunile vechi (păstrează ultimele 3)
+
+> Deci: merge PR în `master` → `git tag vX.Y.Z && git push origin vX.Y.Z` → pe server `cd /var/www/handyman && git pull && bash docker/update.sh`.
 
 ### Versioning
 
@@ -101,6 +104,41 @@ docker tag ghcr.io/aurimpres/handyman:v0.1.1 ghcr.io/aurimpres/handyman:latest
 cd /opt/handyman && docker compose up -d
 ```
 
+### Domenii & medii (staging / producție)
+
+Aceeași aplicație (un singur container) servește **ambele domenii** printr-o singură regulă Traefik:
+
+| Domeniu | Mediu | Email |
+|---|---|---|
+| `cumdreg.ro` (+ `www`) | **producție** | real, prin **Resend** (`noreply@cumdreg.ro`) |
+| `handyman.aurim-dev.space` | **staging** | prins de **mailcatcher** (nu pleacă nimic) |
+
+Diferențierea se face **per-host** (`Current.host`, setat în `ApplicationController`): vezi `app/mailers/application_mailer.rb`. Dacă `PROD_SMTP_*` lipsește, totul cade înapoi pe mailcatcher.
+
+- **Domeniul** `cumdreg.ro` e înregistrat la **RoTLD**, cu nameserverele delegate la **Cloudflare** (DNS + proxy).
+- **⚠️ Cloudflare SSL/TLS trebuie setat pe `Flexible`** pentru fiecare zonă. Traefik servește aplicația doar pe entrypoint-ul `web` (**port 80**). O zonă nouă e implicit pe `Full` → Cloudflare lovește origin-ul pe `:443` unde nu există ruter → **404**. (Exact asta a pățit cumdreg.ro la lansare.)
+- Doar `cumdreg.ro` e indexat de Google; staging-ul are `noindex` (vezi layout) + canonical către cumdreg.ro.
+
+### Email (Resend)
+
+Producția trimite tranzacțional prin **Resend** (SMTP). Domeniul `cumdreg.ro` e verificat în Resend (SPF/DKIM adăugate în Cloudflare prin „Auto configure”). Variabile în `.env` pe server:
+
+```
+PROD_SMTP_ADDRESS=smtp.resend.com
+PROD_SMTP_PORT=587
+PROD_SMTP_USERNAME=resend
+PROD_SMTP_PASSWORD=re_...        # API key Resend
+PROD_SMTP_DOMAIN=cumdreg.ro
+# PROD_MAIL_FROM are default „Cum Dreg <noreply@cumdreg.ro>”
+```
+
+Staging folosește `SMTP_ADDRESS=mailcatcher` / `SMTP_PORT=1025` (vezi `docker-compose.prod.yml`).
+
+### Compose: dev vs prod
+
+- **`docker-compose.yml`** = dev (`build: .` + mount `.:/rails` + `localhost:3002`).
+- **`docker-compose.prod.yml`** = prod (imaginea ghcr, fără mount, `RAILS_SERVE_STATIC_FILES=true`, volum persistent `handyman_storage` pentru Active Storage, rutare Traefik pe port 3000). `docker/update.sh` folosește `-f docker-compose.prod.yml`.
+
 ### ⚠️ Assets — de ce trebuie compilate la build time
 
 Rails în producție servește **doar** fișiere fingerprint-ate din `public/assets/`
@@ -121,8 +159,9 @@ fișierele direct din sursă. De aceea eroarea apare doar pe server.
 
 ```bash
 ssh root@2.31.146.0
-cd /opt/handyman
-bash docker/update.sh   # docker compose pull + up -d
+cd /var/www/handyman
+git pull                 # aduce docker-compose.prod.yml + sursa
+bash docker/update.sh    # docker compose -f docker-compose.prod.yml pull web + up -d
 ```
 
 ### Setup inițial pe server (o singură dată)
@@ -149,18 +188,19 @@ networks:
   - proxy
 labels:
   - "traefik.enable=true"
-  - "traefik.http.routers.handyman.rule=Host(`handyman.aurim-dev.space`)"
+  - "traefik.http.routers.handyman.rule=Host(`cumdreg.ro`) || Host(`www.cumdreg.ro`) || Host(`handyman.aurim-dev.space`)"
   - "traefik.http.routers.handyman.entrypoints=web"
   - "traefik.http.services.handyman.loadbalancer.server.port=3000"
 ```
 
-**SSL:** Cloudflare Flexible — Traefik ascultă pe portul 80.
+**SSL:** Cloudflare **Flexible** pe fiecare zonă — Traefik ascultă doar pe portul 80 (entrypoint `web`). Vezi avertismentul din *Domenii & medii*.
 
 **Rutare curentă pe server:**
 
 | Domeniu | Serviciu | Status |
 |---|---|---|
-| `handyman.aurim-dev.space` | handyman | activ |
+| `cumdreg.ro` + `www.cumdreg.ro` | handyman (producție) | activ |
+| `handyman.aurim-dev.space` | handyman (staging) | activ |
 | `bot.aurim-dev.space` | whatsapp-ai | activ |
 | `aurim-dev.space` | plane-web | activ |
 | `mail.aurim-dev.space` | mailcatcher (intern plane-web) | activ |
@@ -206,3 +246,13 @@ docker/
 - Pașii cu `safety_gate: true` necesită confirmare explicită înainte de a avansa.
 - Dacă AI detectează o situație periculoasă (`stop: true`), sesiunea se oprește.
 - Promptul de sistem cere explicit recomandarea unui profesionist în caz de dubiu.
+
+---
+
+## Conformitate (GDPR & consimțământ)
+
+- **Pagini legale/ajutor** (linkate în footer): `/confidentialitate` (GDPR), `/termeni` (include disclaimer-ul AI), `/cum-functioneaza`, `/credite`.
+- **Consimțământ AI**: cerut la prima căutare AI — cookie pentru vizitatori anonimi; `users.ai_consent_at` + toggle în *Cont* pentru utilizatori logați (`AiConsentsController`).
+- **Cookie banner**: doar cookie-uri esențiale (sesiune + preferințe).
+- **Disclaimer „generat de AI”** afișat pe fiecare pagină de ghid.
+- Conținutul legal este un draft — revizuiește-l cu un specialist înainte de uz comercial.

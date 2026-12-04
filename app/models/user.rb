@@ -3,6 +3,10 @@ class User < ApplicationRecord
   has_many :auth_sessions, dependent: :destroy
   has_many :reviews, dependent: :destroy
 
+  def ai_consented?
+    ai_consent_at.present?
+  end
+
   normalizes :email_address, with: -> e { e.strip.downcase }
 
   validates :email_address, presence: true, uniqueness: true,

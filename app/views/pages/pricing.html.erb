@@ -1,0 +1,31 @@
+<% content_for :title, "Credite și plăți" %>
+<% content_for :nav_title, "Credite" %>
+<% content_for :show_footer, true %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-extrabold tracking-tight">Credite și plăți</h1>
+    <p class="text-white/70 text-sm mt-1">Ce sunt creditele și de ce.</p>
+  </div>
+
+  <div class="px-4 py-6 max-w-2xl mx-auto doc">
+    <h2>Ce e gratuit</h2>
+    <p>Răsfoirea ghidurilor și <strong>căutarea prin text</strong> sunt gratuite. Primele <strong><%= FREE_ANALYSES_LIMIT %> analize foto</strong> sunt gratuite, fără cont.</p>
+
+    <h2>De ce credite pentru poze</h2>
+    <p>Analiza unei fotografii folosește modele AI (Google Gemini), care au un cost real pe fiecare cerere. Creditele ne ajută să acoperim acest cost și să ținem serviciul rapid și fără reclame. <strong>O analiză foto = 1 credit.</strong></p>
+
+    <h2>Pachete de credite</h2>
+    <ul>
+      <% Checkout::CREDIT_PACKS.each do |_key, pack| %>
+        <li><strong><%= pack[:name] %></strong> — <%= pack[:credits] %> credite (<%= pack[:label] %>) · <%= number_to_currency(pack[:amount] / 100.0, unit: "RON", format: "%n %u", precision: 0) %></li>
+      <% end %>
+    </ul>
+    <p>Creditele <strong>nu expiră</strong>. Plata se face securizat prin <strong>Stripe</strong> — nu stocăm datele cardului.</p>
+
+    <h2>Cum cumperi</h2>
+    <p>Autentifică-te, apasă pe soldul de credite din bara de sus (sau <%= link_to "Cumpără credite", new_checkout_path %>), alege un pachet și finalizează plata prin Stripe. Creditele se adaugă instant după confirmare.</p>
+
+    <p class="muted">Vezi și <%= link_to "Termenii", terms_path %> și <%= link_to "Confidențialitatea", privacy_path %>.</p>
+  </div>
+</div>

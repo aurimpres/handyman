@@ -174,6 +174,24 @@ body.has-bottom-nav main {
 
 .section-label { @apply text-xs font-bold uppercase tracking-widest text-slate-400; }
 
+/* ── Content/legal pages ────────────────────────────────────── */
+.doc h2 { @apply text-base font-bold text-slate-900 mt-6 mb-2; }
+.doc h3 { @apply text-sm font-bold text-slate-800 mt-4 mb-1; }
+.doc p  { @apply text-sm text-slate-600 leading-relaxed mb-3; }
+.doc ul { @apply list-disc pl-5 text-sm text-slate-600 leading-relaxed mb-3 space-y-1; }
+.doc a  { @apply text-amber-700 font-semibold underline; }
+.doc strong { @apply text-slate-800; }
+.doc .muted { @apply text-xs text-slate-400; }
+
+/* ── Cookie banner ──────────────────────────────────────────── */
+.cookie-banner { @apply fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pointer-events-none; }
+body.has-bottom-nav .cookie-banner { padding-bottom: calc(var(--bottom-nav-h) + 0.5rem); }
+.cookie-banner__inner {
+  @apply max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-4
+         flex items-center gap-4 flex-wrap pointer-events-auto;
+  box-shadow: 0 12px 40px -8px rgba(15, 23, 42, 0.3);
+}
+
 /* ── Site footer ────────────────────────────────────────────── */
 .site-footer { @apply bg-slate-900 text-slate-300 rounded-t-3xl mt-6; }
 .site-footer a { @apply text-slate-300 hover:text-white transition-colors; }

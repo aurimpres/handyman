@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // Unified landing search: a text question and/or a photo go to /search,
 // which returns an AI answer (always) and, when confident, a matching guide.
 export default class extends Controller {
-  static targets = ["query", "file", "preview", "result", "spinner", "submit"]
+  static targets = ["query", "file", "preview", "result", "spinner", "submit", "consent", "consentCheck"]
+  static values = { consented: Boolean }
 
   fileChanged() {
     const file = this.fileTarget.files[0]
@@ -40,6 +41,35 @@ export default class extends Controller {
       return
     }
 
+    // Require AI consent on first use.
+    if (!this.consentedValue) {
+      if (this.hasConsentTarget) this.consentTarget.classList.remove("hidden")
+      return
+    }
+
+    await this.performSearch(query, hasFile)
+  }
+
+  async giveConsent(event) {
+    event.preventDefault()
+    if (this.hasConsentCheckTarget && !this.consentCheckTarget.checked) return
+
+    try {
+      await fetch("/ai_consent", {
+        method: "POST",
+        headers: { "X-CSRF-Token": this.csrfToken, "Accept": "application/json" }
+      })
+    } catch { /* non-blocking: cookie best-effort */ }
+
+    this.consentedValue = true
+    if (this.hasConsentTarget) this.consentTarget.classList.add("hidden")
+
+    const query = this.queryTarget.value.trim()
+    const hasFile = this._blob || (this.hasFileTarget && this.fileTarget.files[0])
+    if (query || hasFile) await this.performSearch(query, hasFile)
+  }
+
+  async performSearch(query, hasFile) {
     this.setLoading(true)
     this.resultTarget.classList.add("hidden")
 

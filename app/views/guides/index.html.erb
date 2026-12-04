@@ -12,7 +12,7 @@
 
     <%# ── Căutare AI (text + foto) ── %>
     <% if @identify_enabled %>
-      <div data-controller="search">
+      <div data-controller="search" data-search-consented-value="<%= ai_consented? %>">
         <div class="card-padded">
           <h2 class="text-sm font-bold text-slate-700 mb-3">🔍 Ce problemă ai?</h2>
           <form data-action="submit->search#submit" data-turbo="false" novalidate>
@@ -59,6 +59,15 @@
                 <%= suggestion %>
               </button>
             <% end %>
+          </div>
+
+          <%# ── Consimțământ AI (prima utilizare) ── %>
+          <div data-search-target="consent" class="hidden mt-3 p-3 rounded-xl border border-amber-200 bg-amber-50">
+            <label class="flex items-start gap-2 text-sm text-amber-900 cursor-pointer">
+              <input type="checkbox" data-search-target="consentCheck" class="mt-0.5 accent-amber-600">
+              <span>Sunt de acord ca întrebarea sau poza mea să fie trimisă și procesată de AI (Google Gemini) pentru a genera un răspuns, conform <%= link_to "Politicii de confidențialitate", privacy_path, class: "underline font-semibold" %>.</span>
+            </label>
+            <button type="button" data-action="search#giveConsent" class="btn btn-primary text-sm px-4 mt-3">Continuă</button>
           </div>
 
           <div data-search-target="result" class="hidden mt-3"></div>
