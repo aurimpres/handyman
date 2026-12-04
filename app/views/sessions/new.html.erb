@@ -3,7 +3,7 @@
 <div class="page">
   <div class="hero-header">
     <h1 class="text-2xl font-bold mb-1">Intră în cont</h1>
-    <p class="text-blue-200 text-sm">Accesează creditele și istoricul tău.</p>
+    <p class="text-white/70 text-sm">Accesează creditele și istoricul tău.</p>
   </div>
 
   <div class="px-4 -mt-4">
@@ -14,22 +14,22 @@
             <%= f.label :email_address, "Email", class: "block text-sm font-medium text-slate-700 mb-1" %>
             <%= f.email_field :email_address, required: true, autofocus: true,
                 autocomplete: "email",
-                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" %>
+                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
           </div>
           <div>
             <%= f.label :password, "Parolă", class: "block text-sm font-medium text-slate-700 mb-1" %>
             <%= f.password_field :password, required: true,
                 autocomplete: "current-password",
-                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" %>
+                class: "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
           </div>
-          <%= f.submit "Intră în cont", class: "w-full btn bg-blue-600 text-white hover:bg-blue-700 py-3 rounded-xl font-medium cursor-pointer" %>
+          <%= f.submit "Intră în cont", class: "w-full btn bg-slate-900 text-white hover:bg-slate-800 py-3 rounded-xl font-medium cursor-pointer" %>
         </div>
       <% end %>
     </div>
 
     <p class="text-center text-sm text-slate-500">
       Nu ai cont?
-      <%= link_to "Creează unul gratuit", new_registration_path, class: "text-blue-600 font-medium" %>
+      <%= link_to "Creează unul gratuit", new_registration_path, class: "text-amber-700 font-medium" %>
     </p>
     <p class="text-center text-sm text-slate-400">
       <%= link_to "Ai uitat parola?", new_password_reset_path, class: "text-slate-500" %>

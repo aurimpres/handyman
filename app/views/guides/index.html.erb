@@ -70,15 +70,11 @@
     <div>
       <h2 class="section-label mb-2.5 px-1">Pe categorii</h2>
       <div class="grid grid-cols-3 gap-3">
-        <% tiles = {
-          "electric"   => { icon: "⚡", label: "Electric" },
-          "instalatii" => { icon: "🔩", label: "Instalații" },
-          "altele"     => { icon: "🛠", label: "Altele" }
-        } %>
-        <% tiles.each do |cat, t| %>
+        <% tiles = { "electric" => "Electric", "instalatii" => "Instalații", "altele" => "Altele" } %>
+        <% tiles.each do |cat, label| %>
           <%= link_to catalog_path(category: cat), class: "cat-tile" do %>
-            <span class="cat-tile__icon cat-tile__icon--<%= cat %>"><%= t[:icon] %></span>
-            <span class="cat-tile__label"><%= t[:label] %></span>
+            <span class="cat-tile__icon"><%= render "shared/cat_icon", category: cat, classes: "w-5 h-5" %></span>
+            <span class="cat-tile__label"><%= label %></span>
           <% end %>
         <% end %>
       </div>

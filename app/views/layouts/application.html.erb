@@ -38,15 +38,15 @@
         <div class="ml-auto flex items-center gap-2">
           <%= yield(:nav_actions) if content_for?(:nav_actions) %>
           <% if authenticated? %>
-            <%= link_to new_checkout_path, class: "text-xs text-blue-100 font-medium px-2 py-1 rounded-lg bg-blue-700/40 hover:bg-blue-700/60" do %>
+            <%= link_to new_checkout_path, class: "text-xs text-slate-600 font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200" do %>
               <%= current_user.credits %> credite +
             <% end %>
-            <%= link_to "Cont", edit_password_path, class: "text-xs text-blue-100 font-medium px-2 py-1 rounded-lg bg-blue-700/40 hover:bg-blue-700/60" %>
-            <%= button_to session_path, method: :delete, class: "text-xs text-blue-200 hover:text-white cursor-pointer bg-transparent border-0 p-0" do %>
+            <%= link_to "Cont", edit_password_path, class: "text-xs text-slate-600 font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200" %>
+            <%= button_to session_path, method: :delete, class: "text-xs text-slate-500 hover:text-slate-900 cursor-pointer bg-transparent border-0 p-0" do %>
               Ieși
             <% end %>
           <% else %>
-            <%= link_to "Cont", new_session_path, class: "text-xs text-blue-100 font-medium px-2 py-1 rounded-lg bg-blue-700/40 hover:bg-blue-700/60" %>
+            <%= link_to "Cont", new_session_path, class: "text-xs text-slate-600 font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200" %>
           <% end %>
         </div>
       </nav>

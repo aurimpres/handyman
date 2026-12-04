@@ -82,7 +82,7 @@
         <div class="<%= ai['stop'] ? 'card-ai card-ai--stop' : 'card-ai card-ai--ok' %>">
           <div class="flex items-center gap-2 mb-2">
             <span class="text-lg">🤖</span>
-            <span class="text-xs font-bold uppercase tracking-wide <%= ai['stop'] ? 'text-red-600' : 'text-blue-600' %>">
+            <span class="text-xs font-bold uppercase tracking-wide <%= ai['stop'] ? 'text-red-600' : 'text-amber-700' %>">
               Asistent AI
             </span>
             <span class="ml-auto text-xs text-slate-400 capitalize"><%= ai['confidence'] %></span>
@@ -92,7 +92,7 @@
           <% end %>
           <p class="text-sm text-slate-700 leading-relaxed"><%= ai['answer'] %></p>
           <% if ai['clarifying_question'].present? %>
-            <p class="text-sm text-blue-700 mt-2 italic">❓ <%= ai['clarifying_question'] %></p>
+            <p class="text-sm text-amber-700 mt-2 italic">❓ <%= ai['clarifying_question'] %></p>
           <% end %>
           <% ai['warnings']&.each do |w| %>
             <p class="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-1.5 mt-2">⚠ <%= w %></p>
@@ -108,9 +108,9 @@
         <div class="flex gap-2">
           <%= f.text_field :question, placeholder: "Întreabă AI…",
               class: "flex-1 bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm
-                      focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent" %>
+                      focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-transparent" %>
           <%= f.submit "→",
-              class: "btn bg-blue-600 text-white hover:bg-blue-700 px-4 rounded-xl cursor-pointer" %>
+              class: "btn bg-slate-900 text-white hover:bg-slate-800 px-4 rounded-xl cursor-pointer" %>
         </div>
       <% end %>
 

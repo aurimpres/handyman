@@ -82,10 +82,10 @@ export default class extends Controller {
     const isOk = data.status === "ok"
     const answer = data.message
       ? `
-      <div class="p-3 rounded-xl border ${isOk ? "bg-blue-50 border-blue-100" : "bg-amber-50 border-amber-100"}">
+      <div class="p-3 rounded-xl border ${isOk ? "bg-white border-slate-200" : "bg-amber-50 border-amber-100"}">
         <div class="flex gap-2 items-start">
           <span class="text-xl shrink-0">${isOk ? "🔧" : "💬"}</span>
-          <p class="${isOk ? "text-blue-900" : "text-amber-900"} text-sm leading-relaxed">${this.formatMessage(data.message)}</p>
+          <p class="${isOk ? "text-slate-800" : "text-amber-900"} text-sm leading-relaxed">${this.formatMessage(data.message)}</p>
         </div>
       </div>`
       : ""
@@ -106,8 +106,8 @@ export default class extends Controller {
     ].filter(Boolean).join(" · ")
 
     return `
-      <a href="${g.url}" class="block p-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-colors">
-        <p class="text-xs font-medium text-emerald-700 mb-1">✅ Avem un ghid pentru asta</p>
+      <a href="${g.url}" class="block p-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors">
+        <p class="text-xs font-semibold text-amber-700 mb-1">🔧 Avem un ghid pentru asta</p>
         <p class="font-bold text-slate-900 leading-snug">${this.escapeHtml(g.title)}</p>
         <p class="text-xs text-slate-500 font-medium mt-1">${meta}</p>
       </a>`

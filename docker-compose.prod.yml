@@ -55,6 +55,13 @@ services:
       TAILWINDCSS_INSTALL_DIR: /usr/local/lib/tailwindcss
       SMTP_ADDRESS: mailcatcher
       SMTP_PORT: "1025"
+      # Real sending for cumdreg.ro (production). Leave unset to fall back to mailcatcher.
+      PROD_SMTP_ADDRESS: ${PROD_SMTP_ADDRESS:-}
+      PROD_SMTP_PORT: ${PROD_SMTP_PORT:-587}
+      PROD_SMTP_USERNAME: ${PROD_SMTP_USERNAME:-}
+      PROD_SMTP_PASSWORD: ${PROD_SMTP_PASSWORD:-}
+      PROD_SMTP_DOMAIN: ${PROD_SMTP_DOMAIN:-cumdreg.ro}
+      PROD_MAIL_FROM: ${PROD_MAIL_FROM:-Cum Dreg <noreply@cumdreg.ro>}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
@@ -63,7 +70,7 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.handyman.rule=Host(`handyman.aurim-dev.space`)"
+      - "traefik.http.routers.handyman.rule=Host(`cumdreg.ro`) || Host(`www.cumdreg.ro`) || Host(`handyman.aurim-dev.space`)"
       - "traefik.http.routers.handyman.entrypoints=web"
       - "traefik.http.services.handyman.loadbalancer.server.port=3000"
       - "traefik.docker.network=proxy"

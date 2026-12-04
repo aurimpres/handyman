@@ -3,18 +3,18 @@
 <div class="page">
   <div class="hero-header">
     <h1 class="text-2xl font-bold mb-1">Cumpără credite</h1>
-    <p class="text-blue-200 text-sm">Fiecare credit = o analiză foto AI. Nu expiră.</p>
+    <p class="text-white/70 text-sm">Fiecare credit = o analiză foto AI. Nu expiră.</p>
   </div>
 
   <div class="px-4 -mt-4 space-y-3">
     <% @packs.each do |key, pack| %>
       <%= form_with url: checkouts_path, method: :post, data: { turbo: false } do |f| %>
         <%= f.hidden_field :pack, value: key %>
-        <button type="submit" class="w-full text-left card-padded hover:border-blue-300 hover:shadow-md transition-all cursor-pointer border-2 <%= key == 'standard' ? 'border-blue-500' : 'border-transparent' %>">
+        <button type="submit" class="w-full text-left card-padded hover:border-slate-300 hover:shadow-md transition-all cursor-pointer border-2 <%= key == 'standard' ? 'border-slate-900' : 'border-transparent' %>">
           <div class="flex items-center justify-between">
             <div>
               <% if key == 'standard' %>
-                <span class="text-xs font-bold text-blue-600 uppercase tracking-wide">Popular</span><br>
+                <span class="text-xs font-bold text-amber-700 uppercase tracking-wide">Popular</span><br>
               <% end %>
               <span class="font-bold text-slate-900 text-lg"><%= pack[:name] %></span>
               <span class="text-slate-500 text-sm ml-2"><%= pack[:label] %></span>

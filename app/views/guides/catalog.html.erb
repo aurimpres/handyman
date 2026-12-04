@@ -30,10 +30,12 @@
       <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
         <%= link_to "Toate", catalog_path(q: @query),
             class: "chip #{params[:category].blank? ? 'chip--active' : 'chip--idle'}" %>
-        <% icons = { "electric" => "⚡", "instalatii" => "🔩", "altele" => "🛠" } %>
         <% Guide.categories.each_key do |cat| %>
-          <%= link_to "#{icons[cat]} #{cat.capitalize}", catalog_path(category: cat, q: @query),
-              class: "chip #{params[:category] == cat ? 'chip--active' : 'chip--idle'}" %>
+          <%= link_to catalog_path(category: cat, q: @query),
+              class: "chip #{params[:category] == cat ? 'chip--active' : 'chip--idle'}" do %>
+            <%= render "shared/cat_icon", category: cat, classes: "w-4 h-4" %>
+            <%= cat.capitalize %>
+          <% end %>
         <% end %>
       </div>
     </div>
@@ -46,7 +48,7 @@
         <p class="text-5xl mb-3">🔍</p>
         <p class="text-slate-500 font-semibold mb-1">Niciun ghid găsit</p>
         <p class="text-slate-400 text-sm">Încearcă alt termen sau altă categorie.</p>
-        <%= link_to "Resetează filtrele", catalog_path, class: "inline-block mt-4 text-sm font-semibold text-blue-600" %>
+        <%= link_to "Resetează filtrele", catalog_path, class: "inline-block mt-4 text-sm font-semibold text-amber-700" %>
       </div>
     <% else %>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 pb-8">

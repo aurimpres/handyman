@@ -16,7 +16,7 @@ class CheckoutsController < ApplicationController
       line_items: [{
         price_data: {
           currency: "ron",
-          product_data: { name: "Handyman — #{pack[:name]} (#{pack[:label]})", tax_code: "txcd_10000000" },
+          product_data: { name: "Cum Dreg — #{pack[:name]} (#{pack[:label]})", tax_code: "txcd_10000000" },
           unit_amount: pack[:amount]
         },
         quantity: 1
