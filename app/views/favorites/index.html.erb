@@ -1,0 +1,25 @@
+<% content_for :title, "Ghidurile mele" %>
+<% content_for :nav_title, "Ghidurile mele" %>
+<% content_for :show_footer, true %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-extrabold tracking-tight">Ghidurile mele</h1>
+    <p class="text-white/70 text-sm mt-1">Ghidurile pe care le-ai salvat.</p>
+  </div>
+
+  <div class="px-4 pt-5">
+    <% if @guides.any? %>
+      <div class="grid gap-3 sm:grid-cols-2 pb-8">
+        <%= render partial: "guides/card", collection: @guides, as: :guide %>
+      </div>
+    <% else %>
+      <div class="text-center py-16">
+        <p class="text-4xl mb-3">🔖</p>
+        <p class="text-slate-500 font-semibold mb-1">Niciun ghid salvat încă</p>
+        <p class="text-slate-400 text-sm mb-4">Apasă „Salvează” pe un ghid ca să-l regăsești aici.</p>
+        <%= link_to "Vezi ghidurile", catalog_path, class: "btn btn-primary text-sm px-5" %>
+      </div>
+    <% end %>
+  </div>
+</div>

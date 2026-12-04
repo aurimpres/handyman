@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -77,6 +77,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
     t.datetime "updated_at", null: false
     t.index ["stripe_session_id"], name: "index_checkouts_on_stripe_session_id", unique: true
     t.index ["user_id"], name: "index_checkouts_on_user_id"
+  end
+
+  create_table "favorites", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "guide_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guide_id"], name: "index_favorites_on_guide_id"
+    t.index ["user_id", "guide_id"], name: "index_favorites_on_user_id_and_guide_id", unique: true
+    t.index ["user_id"], name: "index_favorites_on_user_id"
   end
 
   create_table "guide_tools", force: :cascade do |t|
@@ -360,6 +370,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
   add_foreign_key "ai_calls", "repair_sessions"
   add_foreign_key "auth_sessions", "users"
   add_foreign_key "checkouts", "users"
+  add_foreign_key "favorites", "guides"
+  add_foreign_key "favorites", "users"
   add_foreign_key "guide_tools", "guides"
   add_foreign_key "guide_tools", "tools"
   add_foreign_key "repair_sessions", "guides"

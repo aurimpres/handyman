@@ -174,6 +174,11 @@ body.has-bottom-nav main {
 
 .section-label { @apply text-xs font-bold uppercase tracking-widest text-slate-400; }
 
+/* ── Favorite button ────────────────────────────────────────── */
+.fav-btn { @apply inline-flex items-center gap-2 text-sm font-semibold text-slate-600 border border-slate-200 bg-white rounded-full px-4 py-2 transition-all active:scale-95 hover:border-amber-300 hover:text-amber-600 cursor-pointer; }
+.fav-btn--on { @apply text-amber-600 border-amber-300 bg-amber-50; }
+.fav-btn--on svg { fill: currentColor; }
+
 /* ── Content/legal pages ────────────────────────────────────── */
 .doc h2 { @apply text-base font-bold text-slate-900 mt-6 mb-2; }
 .doc h3 { @apply text-sm font-bold text-slate-800 mt-4 mb-1; }
