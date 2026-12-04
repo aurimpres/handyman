@@ -18,7 +18,9 @@ Rails.application.routes.draw do
   end
 
   # Password reset
-  resources :password_resets, only: %i[new create edit update] do
+  # Member routes keyed by :token (not :id) — the mailer and controllers address
+  # resets via the reset token, e.g. edit_password_reset_url(token: ...).
+  resources :password_resets, param: :token, only: %i[new create edit update] do
     collection do
       get  :check
       post :verify_code
