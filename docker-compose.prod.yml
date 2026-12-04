@@ -36,6 +36,8 @@ services:
   web:
     image: ghcr.io/aurimpres/handyman:latest
     restart: unless-stopped
+    volumes:
+      - handyman_storage:/rails/storage
     environment:
       RAILS_ENV: production
       RAILS_SERVE_STATIC_FILES: "true"
@@ -71,6 +73,7 @@ services:
 
 volumes:
   postgres_data:
+  handyman_storage:
 
 networks:
   default: {}
