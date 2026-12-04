@@ -37,7 +37,7 @@ body {
          flex items-center px-4 gap-3;
   height: var(--nav-h);
 }
-.app-nav__logo { @apply text-blue-600 font-black text-lg tracking-tight; }
+.app-nav__logo { @apply text-slate-900 font-black text-lg tracking-tight; }
 .app-nav__back { @apply -ml-1 p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition; }
 
 /* ── Page shell ─────────────────────────────────────────────── */

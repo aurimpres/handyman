@@ -1,7 +1,10 @@
 <footer class="site-footer">
   <div class="px-6 py-8 space-y-7">
     <div>
-      <p class="text-white font-black text-lg tracking-tight">🔧 Handyman</p>
+      <p class="text-white font-black text-lg tracking-tight flex items-center gap-2">
+        <%= render "shared/logo_mark", classes: "w-7 h-7" %>
+        Cum Dreg
+      </p>
       <p class="text-slate-400 text-sm mt-1.5 max-w-xs leading-relaxed">
         Ghiduri pas cu pas pentru reparații casnice, cu ajutor AI.
       </p>
@@ -44,7 +47,7 @@
     <% end %>
 
     <div class="pt-5 border-t border-white/10 text-xs text-slate-500 leading-relaxed">
-      <p>© <%= Date.current.year %> Handyman</p>
+      <p>© <%= Date.current.year %> Cum Dreg</p>
       <p class="mt-1">Ghidurile sunt orientative. Pentru lucrări cu risc, apelează la un specialist autorizat.</p>
     </div>
   </div>
