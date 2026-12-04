@@ -7,6 +7,7 @@ class Guide < ApplicationRecord
   has_many :stop_conditions, dependent: :destroy
   has_many :repair_sessions, dependent: :destroy
   has_many :reviews, dependent: :destroy
+  has_many :favorites, dependent: :destroy
 
   enum :category, { electric: "electric", instalatii: "instalatii", altele: "altele" }
   enum :difficulty, { incepator: 0, intermediar: 1, avansat: 2 }

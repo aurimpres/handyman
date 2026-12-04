@@ -2,6 +2,8 @@ class User < ApplicationRecord
   has_secure_password
   has_many :auth_sessions, dependent: :destroy
   has_many :reviews, dependent: :destroy
+  has_many :favorites, dependent: :destroy
+  has_many :favorited_guides, through: :favorites, source: :guide
 
   def ai_consented?
     ai_consent_at.present?

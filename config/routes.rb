@@ -56,8 +56,11 @@ Rails.application.routes.draw do
   get "cum-functioneaza",  to: "pages#how_to",   as: :how_to
   get "credite",           to: "pages#pricing",  as: :pricing
 
+  get "ghidurile-mele", to: "favorites#index", as: :favorites
+
   resources :guides, only: %i[index show], param: :slug do
     resource :review, only: %i[create destroy]
+    resource :favorite, only: %i[create destroy]
     resources :repair_sessions, only: %i[new create], shallow: true
   end
 

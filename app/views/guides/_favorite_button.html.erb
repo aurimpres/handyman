@@ -1,0 +1,22 @@
+<%# Favorite toggle for a guide. Local: `guide`. Logged-in toggles; anon → login. %>
+<% if authenticated? %>
+  <% faved = current_user.favorites.exists?(guide: guide) %>
+  <button type="button"
+          data-controller="favorite"
+          data-favorite-url-value="<%= guide_favorite_path(guide) %>"
+          data-favorite-faved-value="<%= faved %>"
+          data-action="favorite#toggle"
+          class="fav-btn <%= 'fav-btn--on' if faved %>">
+    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3z"/>
+    </svg>
+    <span data-favorite-target="label"><%= faved ? "Salvat" : "Salvează" %></span>
+  </button>
+<% else %>
+  <%= link_to new_session_path, class: "fav-btn" do %>
+    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3z"/>
+    </svg>
+    <span>Salvează</span>
+  <% end %>
+<% end %>
