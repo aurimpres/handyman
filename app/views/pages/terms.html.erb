@@ -1,0 +1,37 @@
+<% content_for :title, "Termeni și condiții" %>
+<% content_for :nav_title, "Termeni" %>
+<% content_for :show_footer, true %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-extrabold tracking-tight">Termeni și condiții</h1>
+    <p class="text-white/70 text-sm mt-1">Reguli de utilizare a aplicației.</p>
+  </div>
+
+  <div class="px-4 py-6 max-w-2xl mx-auto doc">
+    <p class="muted">Ultima actualizare: <%= Date.current.strftime("%d.%m.%Y") %>. Document informativ — revizuiește-l cu un specialist înainte de uz comercial.</p>
+
+    <h2>Serviciul</h2>
+    <p>Cum Dreg oferă ghiduri de reparații casnice și asistență AI cu caracter <strong>orientativ</strong>. Folosind aplicația, ești de acord cu acești termeni.</p>
+
+    <h2>⚠️ Conținut generat de AI — folosire pe propria răspundere</h2>
+    <p>Ghidurile și răspunsurile sunt <strong>generate automat de inteligență artificială și nu sunt verificate de un specialist uman</strong>. Pot conține erori sau informații incomplete.</p>
+    <ul>
+      <li>Urmează instrucțiunile <strong>pe propria răspundere</strong>.</li>
+      <li>Pentru lucrări cu risc — instalații <strong>electrice</strong>, de <strong>gaz</strong> sau sanitare majore — apelează la un <strong>specialist autorizat</strong>.</li>
+      <li>Oprește-te și cere ajutor dacă ceva pare nesigur.</li>
+    </ul>
+    <p>În limita permisă de lege, Cum Dreg nu răspunde pentru daune, vătămări sau pierderi rezultate din urmarea ghidurilor.</p>
+
+    <h2>Cont</h2>
+    <p>Ești responsabil de confidențialitatea datelor contului și de activitatea din contul tău.</p>
+
+    <h2>Credite și plăți</h2>
+    <p>Căutarea text este gratuită. Analiza foto cu AI consumă credite. Creditele se cumpără prin Stripe, <strong>nu expiră</strong> și sunt destinate utilizării în aplicație. Vezi <%= link_to "detalii despre credite", pricing_path %>.</p>
+
+    <h2>Modificări</h2>
+    <p>Putem actualiza acești termeni; versiunea curentă este cea publicată pe această pagină.</p>
+
+    <p class="muted">Vezi și <%= link_to "Politica de confidențialitate", privacy_path %>.</p>
+  </div>
+</div>

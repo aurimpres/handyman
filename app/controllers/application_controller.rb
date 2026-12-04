@@ -17,6 +17,11 @@ class ApplicationController < ActionController::Base
     Current.host = request.host
   end
 
+  def ai_consented?
+    cookies[:ai_consent].present? || current_user&.ai_consented?
+  end
+  helper_method :ai_consented?
+
   def current_session_token
     session[:token]
   end

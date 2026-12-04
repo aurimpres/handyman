@@ -16,14 +16,20 @@
         <ul class="space-y-2 text-sm">
           <li><%= link_to "Acasă", root_path %></li>
           <li><%= link_to "Toate ghidurile", catalog_path %></li>
+          <li><%= link_to "Cum funcționează", how_to_path %></li>
+          <li><%= link_to "Credite", pricing_path %></li>
         </ul>
       </div>
       <div>
         <p class="footer-head">Categorii</p>
         <ul class="space-y-2 text-sm">
-          <li><%= link_to "⚡ Electric", catalog_path(category: "electric") %></li>
-          <li><%= link_to "🔩 Instalații", catalog_path(category: "instalatii") %></li>
-          <li><%= link_to "🛠 Altele", catalog_path(category: "altele") %></li>
+          <% { "electric" => "Electric", "instalatii" => "Instalații", "altele" => "Altele" }.each do |cat, label| %>
+            <li>
+              <%= link_to catalog_path(category: cat), class: "inline-flex items-center gap-2" do %>
+                <%= render "shared/cat_icon", category: cat, classes: "w-4 h-4" %> <%= label %>
+              <% end %>
+            </li>
+          <% end %>
         </ul>
       </div>
     </div>
@@ -47,8 +53,14 @@
     <% end %>
 
     <div class="pt-5 border-t border-white/10 text-xs text-slate-500 leading-relaxed">
+      <div class="flex flex-wrap gap-x-4 gap-y-1 mb-2">
+        <%= link_to "Termeni", terms_path %>
+        <%= link_to "Confidențialitate", privacy_path %>
+        <%= link_to "Cum funcționează", how_to_path %>
+        <%= link_to "Credite", pricing_path %>
+      </div>
       <p>© <%= Date.current.year %> Cum Dreg</p>
-      <p class="mt-1">Ghidurile sunt orientative. Pentru lucrări cu risc, apelează la un specialist autorizat.</p>
+      <p class="mt-1">Ghidurile sunt generate de AI și orientative. Pentru lucrări cu risc, apelează la un specialist autorizat.</p>
     </div>
   </div>
 </footer>

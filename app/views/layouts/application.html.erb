@@ -7,6 +7,13 @@
     <title><%= content_for?(:title) ? yield(:title) + " – " : "" %>Cum Dreg</title>
     <meta name="description" content="<%= content_for?(:description) ? yield(:description) : "Ghid pas cu pas pentru reparații casnice" %>">
 
+    <%# Only cumdreg.ro (production) is indexed; staging stays out of search. %>
+    <% if Current.production_host? %>
+      <link rel="canonical" href="https://cumdreg.ro<%= request.path %>">
+    <% else %>
+      <meta name="robots" content="noindex, nofollow">
+    <% end %>
+
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.svg">
@@ -74,6 +81,10 @@
 
     <% unless content_for?(:no_bottom_nav) %>
       <%= render "shared/bottom_nav" %>
+    <% end %>
+
+    <% unless cookies[:cookie_consent].present? %>
+      <%= render "shared/cookie_consent" %>
     <% end %>
 
     <%= render "testing/toolbar" if Rails.env.development? %>

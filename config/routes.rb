@@ -48,6 +48,14 @@ Rails.application.routes.draw do
   post "identify", to: "part_identifications#create"
   post "search",   to: "searches#create"
 
+  resource :ai_consent, only: %i[create destroy]
+
+  # Legal & help pages
+  get "confidentialitate", to: "pages#privacy",  as: :privacy
+  get "termeni",           to: "pages#terms",    as: :terms
+  get "cum-functioneaza",  to: "pages#how_to",   as: :how_to
+  get "credite",           to: "pages#pricing",  as: :pricing
+
   resources :guides, only: %i[index show], param: :slug do
     resource :review, only: %i[create destroy]
     resources :repair_sessions, only: %i[new create], shallow: true

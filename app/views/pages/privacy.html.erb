@@ -1,0 +1,62 @@
+<% content_for :title, "Confidențialitate" %>
+<% content_for :nav_title, "Confidențialitate" %>
+<% content_for :show_footer, true %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-extrabold tracking-tight">Politică de confidențialitate</h1>
+    <p class="text-white/70 text-sm mt-1">Cum colectăm și folosim datele tale.</p>
+  </div>
+
+  <div class="px-4 py-6 max-w-2xl mx-auto doc">
+    <p class="muted">Ultima actualizare: <%= Date.current.strftime("%d.%m.%Y") %>. Acest document este un rezumat informativ — pentru uz comercial, recomandăm revizuirea de către un specialist.</p>
+
+    <h2>Cine suntem</h2>
+    <p><strong>Cum Dreg</strong> (cumdreg.ro) oferă ghiduri de reparații casnice pas cu pas, cu asistență AI. Pentru orice solicitare privind datele tale: <a href="mailto:contact@cumdreg.ro">contact@cumdreg.ro</a>.</p>
+
+    <h2>Ce date colectăm</h2>
+    <ul>
+      <li><strong>Cont:</strong> adresa de email și parola (stocată criptat).</li>
+      <li><strong>Interacțiuni AI:</strong> întrebările tale text și fotografiile pe care le trimiți pentru analiză.</li>
+      <li><strong>Recenzii:</strong> nota și comentariul lăsat la ghiduri.</li>
+      <li><strong>Plăți:</strong> procesate de Stripe; nu stocăm datele cardului.</li>
+      <li><strong>Date tehnice:</strong> adresa IP și loguri de acces, pentru securitate și funcționare.</li>
+      <li><strong>Cookie-uri:</strong> doar esențiale (sesiune, preferința de consimțământ).</li>
+    </ul>
+
+    <h2>Fotografiile trimise</h2>
+    <p>Fotografiile sunt trimise către serviciul AI (Google Gemini) doar pentru a genera un răspuns și <strong>nu sunt stocate permanent</strong> de noi.</p>
+
+    <h2>Scopuri și temei legal</h2>
+    <ul>
+      <li>Furnizarea serviciului și a contului — <em>executarea contractului</em>.</li>
+      <li>Procesarea plăților — <em>executarea contractului / obligație legală</em>.</li>
+      <li>Analiza AI a întrebărilor și pozelor — pe baza <em>consimțământului tău</em> (poți să-l retragi oricând).</li>
+      <li>Securitate și prevenirea abuzului — <em>interes legitim</em>.</li>
+    </ul>
+
+    <h2>Cui transmitem datele (procesatori)</h2>
+    <ul>
+      <li><strong>Google Gemini</strong> (Google) — analiza AI a textului și pozelor.</li>
+      <li><strong>Stripe</strong> — procesarea plăților.</li>
+      <li><strong>Resend</strong> — trimiterea emailurilor (verificare, resetare parolă).</li>
+      <li><strong>Cloudflare</strong> — DNS, protecție și livrare conținut.</li>
+      <li><strong>Hetzner</strong> — găzduirea serverelor (UE).</li>
+    </ul>
+
+    <h2>Cât păstrăm datele</h2>
+    <p>Datele contului se păstrează cât timp ai cont. Le ștergem la cerere sau după închiderea contului, cu excepția celor necesare din obligații legale (ex. facturare).</p>
+
+    <h2>Drepturile tale (GDPR)</h2>
+    <ul>
+      <li>Acces, rectificare și ștergere a datelor.</li>
+      <li>Restricționare și opoziție la prelucrare.</li>
+      <li>Portabilitatea datelor.</li>
+      <li>Retragerea consimțământului (ex. pentru AI), oricând.</li>
+      <li>Plângere la <strong>ANSPDCP</strong> (Autoritatea Națională de Supraveghere).</li>
+    </ul>
+    <p>Pentru exercitarea drepturilor: <a href="mailto:contact@cumdreg.ro">contact@cumdreg.ro</a>.</p>
+
+    <p class="muted">Vezi și <%= link_to "Termenii și condițiile", terms_path %>.</p>
+  </div>
+</div>
