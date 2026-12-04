@@ -7,9 +7,9 @@
     <thead>
       <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
         <th class="px-4 py-2 font-semibold">Titlu</th>
-        <th class="px-4 py-2 font-semibold">Categorie</th>
-        <th class="px-4 py-2 font-semibold">Dificultate</th>
-        <th class="px-4 py-2 font-semibold">Rating</th>
+        <th class="px-4 py-2 font-semibold hidden sm:table-cell">Categorie</th>
+        <th class="px-4 py-2 font-semibold hidden sm:table-cell">Dificultate</th>
+        <th class="px-4 py-2 font-semibold hidden sm:table-cell">Rating</th>
         <th class="px-4 py-2"></th>
       </tr>
     </thead>
@@ -17,10 +17,10 @@
       <% @guides.each do |guide| %>
         <tr>
           <td class="px-4 py-2 text-slate-700"><%= guide.title %></td>
-          <td class="px-4 py-2 text-slate-600"><%= guide.category %></td>
-          <td class="px-4 py-2 text-slate-600"><%= guide.difficulty %></td>
-          <td class="px-4 py-2 text-slate-600"><%= guide.average_rating %> (<%= guide.reviews_count %>)</td>
-          <td class="px-4 py-2 text-right">
+          <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= guide.category %></td>
+          <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= guide.difficulty %></td>
+          <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= guide.average_rating %> (<%= guide.reviews_count %>)</td>
+          <td class="px-4 py-2 text-right whitespace-nowrap">
             <%= link_to "Editează", edit_admin_guide_path(guide), class: "text-slate-600 hover:text-slate-900 font-semibold" %>
           </td>
         </tr>
