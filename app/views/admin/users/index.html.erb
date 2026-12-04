@@ -7,9 +7,9 @@
     <thead>
       <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
         <th class="px-4 py-2 font-semibold">Email</th>
-        <th class="px-4 py-2 font-semibold">Credite</th>
-        <th class="px-4 py-2 font-semibold">Admin</th>
-        <th class="px-4 py-2 font-semibold">Înregistrat</th>
+        <th class="px-4 py-2 font-semibold hidden sm:table-cell">Credite</th>
+        <th class="px-4 py-2 font-semibold hidden sm:table-cell">Admin</th>
+        <th class="px-4 py-2 font-semibold hidden sm:table-cell">Înregistrat</th>
         <th class="px-4 py-2"></th>
       </tr>
     </thead>
@@ -17,10 +17,10 @@
       <% @users.each do |user| %>
         <tr>
           <td class="px-4 py-2 text-slate-700"><%= user.email_address %></td>
-          <td class="px-4 py-2 text-slate-600"><%= user.credits %></td>
-          <td class="px-4 py-2"><%= "✓" if user.admin? %></td>
-          <td class="px-4 py-2 text-xs text-slate-400"><%= user.created_at.strftime("%d.%m.%Y") %></td>
-          <td class="px-4 py-2 text-right">
+          <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= user.credits %></td>
+          <td class="px-4 py-2 hidden sm:table-cell"><%= "✓" if user.admin? %></td>
+          <td class="px-4 py-2 text-xs text-slate-400 hidden sm:table-cell"><%= user.created_at.strftime("%d.%m.%Y") %></td>
+          <td class="px-4 py-2 text-right whitespace-nowrap">
             <%= link_to "Editează", edit_admin_user_path(user), class: "text-slate-600 hover:text-slate-900 font-semibold" %>
           </td>
         </tr>
