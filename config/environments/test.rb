@@ -9,6 +9,8 @@ Rails.application.configure do
   config.cache_store = :null_store
   config.action_dispatch.show_exceptions = :rescuable
   config.action_mailer.perform_caching = false
+  # Capture emails in ActionMailer::Base.deliveries instead of sending (Rails default).
+  config.action_mailer.delivery_method = :test
 
   config.active_storage.service = :test
 

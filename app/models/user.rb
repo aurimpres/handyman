@@ -42,29 +42,29 @@ class User < ApplicationRecord
   end
 
   # ── Password reset ──────────────────────────────────────────────
+  # The reset *link* uses Rails' built-in signed token (has_secure_password
+  # auto-adds `password_reset_token` / `find_by_password_reset_token`, 15-min
+  # expiry, invalidated when the password changes). The 6-digit `code` is the
+  # alternate path and carries its own expiry. We align the code to the token's
+  # 15-minute window so both paths stay consistent.
 
   def generate_password_reset!
     update!(
       password_reset_code:       rand(100_000..999_999).to_s,
-      password_reset_token:      SecureRandom.urlsafe_base64(32),
-      password_reset_expires_at: 1.hour.from_now
+      password_reset_expires_at: 15.minutes.from_now
     )
     ::UserMailer.password_reset(self).deliver_now
   end
 
-  def password_reset_valid?
+  def password_reset_code_valid?
     password_reset_expires_at.present? && password_reset_expires_at > Time.current
   end
 
   def verify_password_reset_code!(code)
-    password_reset_valid? && password_reset_code == code.to_s.strip
-  end
-
-  def verify_password_reset_token!(token)
-    password_reset_valid? && password_reset_token == token
+    password_reset_code_valid? && password_reset_code == code.to_s.strip
   end
 
   def clear_password_reset!
-    update!(password_reset_code: nil, password_reset_token: nil, password_reset_expires_at: nil)
+    update!(password_reset_code: nil, password_reset_expires_at: nil)
   end
 end
