@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -152,6 +152,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000002) do
     t.index ["purge_at"], name: "index_session_photos_on_purge_at"
     t.index ["repair_session_id"], name: "index_session_photos_on_repair_session_id"
     t.index ["step_id"], name: "index_session_photos_on_step_id"
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_settings_on_key", unique: true
   end
 
   create_table "solid_cache_entries", force: :cascade do |t|
@@ -360,6 +368,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000002) do
     t.string "password_reset_token"
     t.datetime "password_reset_expires_at"
     t.datetime "ai_consent_at"
+    t.boolean "admin", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["email_verification_token"], name: "index_users_on_email_verification_token", unique: true
     t.index ["password_reset_token"], name: "index_users_on_password_reset_token", unique: true

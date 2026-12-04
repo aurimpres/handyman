@@ -1,0 +1,35 @@
+<% content_for :title, "Panou admin" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-4">Panou de administrare</h1>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+  <% [
+       ["Utilizatori", @users_count, admin_users_path],
+       ["Administratori", @admins_count, admin_users_path],
+       ["Ghiduri", @guides_count, admin_guides_path],
+       ["Recenzii", @reviews_count, nil],
+       ["Favorite", @favorites_count, nil]
+     ].each do |label, count, path| %>
+    <% card = capture do %>
+      <p class="text-2xl font-bold text-slate-800"><%= count %></p>
+      <p class="text-xs text-slate-500"><%= label %></p>
+    <% end %>
+    <% if path %>
+      <%= link_to card, path, class: "bg-white rounded-xl p-4 border border-slate-200 hover:border-slate-300 block" %>
+    <% else %>
+      <div class="bg-white rounded-xl p-4 border border-slate-200"><%= card %></div>
+    <% end %>
+  <% end %>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <h2 class="text-sm font-bold text-slate-700 px-4 py-3 border-b border-slate-100">Utilizatori recenți</h2>
+  <ul class="divide-y divide-slate-100">
+    <% @recent_users.each do |user| %>
+      <li class="px-4 py-2 flex items-center justify-between text-sm">
+        <span class="text-slate-700"><%= user.email_address %></span>
+        <span class="text-xs text-slate-400"><%= user.created_at.strftime("%d.%m.%Y") %></span>
+      </li>
+    <% end %>
+  </ul>
+</div>

@@ -21,6 +21,10 @@
       </div>
     </div>
     <p class="text-white/80 text-sm leading-relaxed mb-4"><%= @guide.description %></p>
+    <% if @guide.image.attached? %>
+      <%= image_tag @guide.image.variant(resize_to_limit: [800, 500]),
+          class: "rounded-xl w-full max-w-md mb-4 border border-white/20", loading: "lazy", alt: @guide.title %>
+    <% end %>
     <%= render "guides/meta", guide: @guide, light: true %>
   </div>
 

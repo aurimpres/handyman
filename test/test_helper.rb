@@ -6,6 +6,15 @@ require "webmock/minitest"
 # Block all real HTTP calls in tests (AI calls must be mocked)
 WebMock.disable_net_connect!(allow_localhost: true)
 
+module ActionDispatch
+  class IntegrationTest
+    # Logs the given user in through the real session flow.
+    def sign_in_as(user, password: "password123")
+      post session_path, params: { email_address: user.email_address, password: password }
+    end
+  end
+end
+
 module ActiveSupport
   class TestCase
     fixtures :all

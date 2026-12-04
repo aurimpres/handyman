@@ -7,6 +7,13 @@
   </div>
 
   <div class="px-4 -mt-4 space-y-4">
+    <% if current_user_admin? %>
+      <%= link_to admin_root_path, class: "card-padded flex items-center justify-between hover:border-slate-300 transition-all" do %>
+        <span class="font-bold text-slate-700">⚙ Panou admin</span>
+        <span class="text-slate-300 text-lg">→</span>
+      <% end %>
+    <% end %>
+
     <%= link_to favorites_path, class: "card-padded flex items-center justify-between hover:border-slate-300 transition-all" do %>
       <span class="font-bold text-slate-700">🔖 Ghidurile mele</span>
       <span class="text-slate-300 text-lg">→</span>

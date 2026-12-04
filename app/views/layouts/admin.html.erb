@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title><%= content_for?(:title) ? yield(:title) + " – " : "" %>Admin · Cum Dreg</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-slate-100 min-h-screen">
+    <nav class="bg-slate-900 text-white">
+      <div class="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4 text-sm">
+        <%= link_to "⚙ Admin", admin_root_path, class: "font-bold" %>
+        <%= link_to "Utilizatori", admin_users_path, class: "text-white/70 hover:text-white" %>
+        <%= link_to "Ghiduri", admin_guides_path, class: "text-white/70 hover:text-white" %>
+        <%= link_to "Setări", admin_settings_path, class: "text-white/70 hover:text-white" %>
+        <%= link_to "← Site", root_path, class: "ml-auto text-white/70 hover:text-white" %>
+      </div>
+    </nav>
+
+    <% flash.each do |type, message| %>
+      <div class="max-w-5xl mx-auto px-4 mt-4">
+        <div class="p-3 rounded-xl text-sm <%= type.to_s == "alert" ? "bg-red-50 text-red-700 border border-red-100" : "bg-emerald-50 text-emerald-700 border border-emerald-100" %>">
+          <%= message %>
+        </div>
+      </div>
+    <% end %>
+
+    <main class="max-w-5xl mx-auto px-4 py-6">
+      <%= yield %>
+    </main>
+  </body>
+</html>

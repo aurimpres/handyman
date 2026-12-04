@@ -12,6 +12,9 @@ Rails.application.configure do
 
   config.active_storage.service = :test
 
+  # Disable request forgery protection in test (Rails default).
+  config.action_controller.allow_forgery_protection = false
+
   config.active_support.deprecation = :stderr
   config.active_support.disallowed_deprecation = :raise
   config.active_support.disallowed_deprecation_warnings = []

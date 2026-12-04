@@ -1,0 +1,94 @@
+<% content_for :title, "Editează ghid" %>
+
+<div class="max-w-xl">
+  <h1 class="text-xl font-bold text-slate-800 mb-4">Editează ghid</h1>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <%= form_with model: @guide, url: admin_guide_path(@guide), method: :patch, multipart: true do |f| %>
+      <% if @guide.errors.any? %>
+        <div class="mb-3 p-3 bg-red-50 rounded-xl border border-red-100">
+          <% @guide.errors.full_messages.each do |msg| %>
+            <p class="text-red-600 text-sm">⚠ <%= msg %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="space-y-4">
+        <div>
+          <%= f.label :title, "Titlu", class: "block text-sm font-medium text-slate-700 mb-1" %>
+          <%= f.text_field :title,
+              class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+        </div>
+
+        <div>
+          <%= f.label :description, "Descriere", class: "block text-sm font-medium text-slate-700 mb-1" %>
+          <%= f.text_area :description, rows: 4,
+              class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+        </div>
+
+        <div>
+          <%= f.label :image, "Foto / schiță", class: "block text-sm font-medium text-slate-700 mb-1" %>
+          <% if @guide.image.attached? %>
+            <%= image_tag @guide.image.variant(resize_to_limit: [120, 120]), class: "rounded-lg mb-2 border border-slate-200" %>
+          <% end %>
+          <%= f.file_field :image, accept: "image/*",
+              class: "w-full text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700" %>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <%= f.label :category, "Categorie", class: "block text-sm font-medium text-slate-700 mb-1" %>
+            <%= f.select :category, Guide.categories.keys, {},
+                class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+          </div>
+          <div>
+            <%= f.label :difficulty, "Dificultate", class: "block text-sm font-medium text-slate-700 mb-1" %>
+            <%= f.select :difficulty, Guide.difficulties.keys, {},
+                class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <%= f.label :estimated_time, "Timp estimat (min)", class: "block text-sm font-medium text-slate-700 mb-1" %>
+            <%= f.number_field :estimated_time, min: 1,
+                class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-700 pt-7">
+            <%= f.check_box :requires_power_off, class: "rounded border-slate-300" %>
+            Necesită oprirea curentului
+          </label>
+        </div>
+
+        <div data-controller="nested-form">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-slate-700">Pași (<%= @guide.steps.size %>)</h2>
+            <button type="button" data-action="nested-form#add"
+                    class="text-sm text-slate-600 hover:text-slate-900 font-semibold cursor-pointer">+ Adaugă pas</button>
+          </div>
+
+          <div class="space-y-2" data-nested-form-target="list">
+            <%= f.fields_for :steps do |step_form| %>
+              <%= render "admin/guides/step_fields", f: step_form %>
+            <% end %>
+          </div>
+
+          <template data-nested-form-target="template">
+            <%= f.fields_for :steps, Step.new, child_index: "NEW_RECORD" do |step_form| %>
+              <%= render "admin/guides/step_fields", f: step_form %>
+            <% end %>
+          </template>
+        </div>
+
+        <%= f.submit "Salvează", class: "w-full btn bg-slate-900 text-white hover:bg-slate-800 py-2.5 rounded-xl font-medium cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex items-center justify-between mt-4">
+    <%= link_to "← Înapoi", admin_guides_path, class: "text-sm text-slate-500 hover:text-slate-800" %>
+    <%= button_to "Șterge ghidul", admin_guide_path(@guide), method: :delete,
+        form: { data: { turbo_confirm: "Sigur ștergi acest ghid?" } },
+        class: "text-sm text-red-500 hover:text-red-700 bg-transparent border-0 cursor-pointer" %>
+  </div>
+</div>
