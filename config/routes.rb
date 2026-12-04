@@ -58,6 +58,14 @@ Rails.application.routes.draw do
 
   get "ghidurile-mele", to: "favorites#index", as: :favorites
 
+  # Admin panel (custom; gated by require_admin)
+  namespace :admin do
+    root "dashboard#index"
+    resources :users, only: %i[index edit update destroy]
+    resources :guides, only: %i[index edit update destroy], param: :slug
+    resource :settings, only: %i[show update]
+  end
+
   resources :guides, only: %i[index show], param: :slug do
     resource :review, only: %i[create destroy]
     resource :favorite, only: %i[create destroy]

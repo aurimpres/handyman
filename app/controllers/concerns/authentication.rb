@@ -3,7 +3,7 @@ module Authentication
 
   included do
     before_action :resume_session
-    helper_method :current_user, :authenticated?
+    helper_method :current_user, :authenticated?, :current_user_admin?
   end
 
   private
@@ -14,6 +14,10 @@ module Authentication
 
   def current_user
     Current.user
+  end
+
+  def current_user_admin?
+    current_user&.admin?
   end
 
   def resume_session
@@ -28,6 +32,12 @@ module Authentication
     unless authenticated?
       session[:return_to_after_authenticating] = request.url
       redirect_to new_session_path, alert: "Autentifică-te pentru a continua."
+    end
+  end
+
+  def require_admin
+    unless current_user_admin?
+      redirect_to root_path, alert: "Acces restricționat."
     end
   end
 

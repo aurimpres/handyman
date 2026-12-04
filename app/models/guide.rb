@@ -1,7 +1,10 @@
 class Guide < ApplicationRecord
   has_neighbors :embedding
 
+  has_one_attached :image
+
   has_many :steps, -> { order(:position) }, dependent: :destroy
+  accepts_nested_attributes_for :steps, allow_destroy: true, reject_if: :all_blank
   has_many :guide_tools, dependent: :destroy
   has_many :tools, through: :guide_tools
   has_many :stop_conditions, dependent: :destroy

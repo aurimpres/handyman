@@ -1,0 +1,33 @@
+<div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50"
+     data-nested-form-target="row" data-persisted="<%= f.object.persisted? %>">
+  <%= f.hidden_field :_destroy %>
+
+  <div class="flex items-center gap-2">
+    <%= f.number_field :position, min: 1, placeholder: "#",
+        class: "w-16 border border-slate-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    <%= f.text_field :title, placeholder: "Titlu pas",
+        class: "flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    <button type="button" data-action="nested-form#remove"
+            class="text-red-400 hover:text-red-600 text-sm px-2 cursor-pointer" aria-label="Șterge pasul">✕</button>
+  </div>
+
+  <%= f.text_area :instruction, rows: 2, placeholder: "Instrucțiune",
+      class: "w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+
+  <div class="flex items-center gap-2">
+    <% if f.object.persisted? && f.object.image.attached? %>
+      <%= image_tag f.object.image.variant(resize_to_limit: [64, 64]), class: "rounded border border-slate-200" %>
+    <% end %>
+    <%= f.file_field :image, accept: "image/*",
+        class: "flex-1 text-xs text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-slate-100 file:text-slate-700" %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <label class="flex items-center gap-1.5 text-xs text-slate-600 whitespace-nowrap">
+      <%= f.check_box :safety_gate, class: "rounded border-slate-300" %>
+      Verificare suplimentară
+    </label>
+    <%= f.text_field :gate_question, placeholder: "Întrebare de confirmare (dacă e cazul)",
+        class: "flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+  </div>
+</div>

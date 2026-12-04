@@ -54,6 +54,10 @@
         <p class="step-num">Pasul <%= @step.position %> din <%= total %></p>
         <h2 class="step-title"><%= @step.title %></h2>
         <p class="step-body"><%= @step.instruction %></p>
+        <% if @step.image.attached? %>
+          <%= image_tag @step.image.variant(resize_to_limit: [640, 640]),
+              class: "rounded-xl mt-3 w-full max-w-md border border-slate-200", loading: "lazy", alt: @step.title %>
+        <% end %>
       </div>
 
       <%# Safety gate %>
