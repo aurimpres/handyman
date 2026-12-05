@@ -11,7 +11,7 @@ class Tool < ApplicationRecord
 
   validates :name, presence: true, uniqueness: true
   validates :category, presence: true
-  validates :affiliate_url, format: { with: %r{\Ahttps?://}i, message: "trebuie să înceapă cu http:// sau https://" },
+  validates :affiliate_url, format: { with: %r{\Ahttps?://.+\z}i, message: "trebuie să înceapă cu http:// sau https://" },
                             allow_blank: true
 
   scope :with_affiliate, -> { where.not(affiliate_url: [ nil, "" ]) }
