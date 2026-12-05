@@ -1,4 +1,9 @@
 class PasswordResetsController < ApplicationController
+  rate_limit to: 5, within: 10.minutes, only: :create,
+             with: -> { redirect_to new_password_reset_path, alert: "Prea multe cereri. Încearcă mai târziu." }
+  rate_limit to: 5, within: 5.minutes, only: :verify_code,
+             with: -> { redirect_to new_password_reset_path, alert: "Prea multe încercări. Reia resetarea." }
+
   def new
   end
 
