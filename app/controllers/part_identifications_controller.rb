@@ -12,6 +12,11 @@ class PartIdentificationsController < ApplicationController
              status: :unprocessable_entity and return
     end
 
+    unless valid_image_upload?(params[:image])
+      render json: { error: "Fotografie invalidă (JPG, PNG sau WebP, max 10 MB)." },
+             status: :unprocessable_entity and return
+    end
+
     result = PartIdentifier.new.identify(params[:image], caption: params[:caption])
     consume_photo_credit
     render json: result

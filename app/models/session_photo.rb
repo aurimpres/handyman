@@ -1,4 +1,6 @@
 class SessionPhoto < ApplicationRecord
+  include ValidatableImage
+
   belongs_to :repair_session
   belongs_to :step, optional: true
 
@@ -7,6 +9,7 @@ class SessionPhoto < ApplicationRecord
   after_create :schedule_purge
 
   validates :image, presence: true
+  validates_image :image
 
   scope :expired, -> { where(purge_at: ..Time.current) }
 
