@@ -41,6 +41,13 @@ module Authentication
     end
   end
 
+  # Gate actions that only an approved specialist may perform.
+  def require_specialist
+    unless current_user&.specialist?
+      redirect_to root_path, alert: "Doar specialiștii aprobați pot face asta."
+    end
+  end
+
   # Gate sensitive actions (e.g. buying credits) behind a verified email.
   def require_email_verified
     return if current_user&.email_verified?

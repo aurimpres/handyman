@@ -5,12 +5,14 @@ class SitemapsController < ApplicationController
   def index
     @base   = "https://#{Current::PRODUCTION_HOSTS.first}"
     @guides = Guide.order(updated_at: :desc)
+    @specialists = SpecialistProfile.approved.order(updated_at: :desc)
     @static_paths = [
       root_path,
       catalog_path,
       how_to_path,
       pricing_path,
       shared_questions_path,
+      specialists_path,
       *Guide.categories.keys.map { |cat| catalog_path(category: cat) }
     ]
 

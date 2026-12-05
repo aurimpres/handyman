@@ -30,6 +30,10 @@ class GuidesController < ApplicationController
     @reviews     = @guide.reviews.includes(:user).with_attached_finished_photo.order(created_at: :desc)
     @user_review = current_user && @guide.reviews.find_by(user: current_user)
     @shared_questions = AiInteraction.public_shared.for_guide(@guide).limit(10)
+    @confirmed_specialists = @guide.confirmed_specialists
+    if current_user&.specialist?
+      @my_approval = current_user.specialist_profile.guide_approvals.find_by(guide: @guide)
+    end
   end
 
   private

@@ -1,0 +1,9 @@
+<% if specialist.phone_public? && specialist.phone.present? %>
+  <button type="button"
+          data-controller="specialist-contact"
+          data-specialist-contact-url-value="<%= contact_specialist_path(specialist) %>"
+          data-action="specialist-contact#call"
+          class="btn btn-primary text-sm px-4 rounded-xl cursor-pointer inline-flex items-center gap-2">
+    📞 Cheamă acum
+  </button>
+<% end %>

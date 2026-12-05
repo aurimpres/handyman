@@ -61,6 +61,17 @@ Rails.application.routes.draw do
 
   get "ghidurile-mele", to: "favorites#index", as: :favorites
 
+  # Public specialist directory & profiles
+  resources :specialists, only: %i[index show], param: :slug, path: "specialisti" do
+    member { post :contact }
+  end
+
+  # Specialist self-service: apply + edit own profile
+  resource :specialist_profile, only: %i[new create edit update], path: "cont/specialist"
+
+  # A specialist marks a guide as reviewed (admin confirms later)
+  resources :guide_approvals, only: %i[create destroy]
+
   # Private AI history ("Întrebările mele"). The /tot route must precede /:id.
   get    "intrebarile-mele",     to: "ai_interactions#index",       as: :ai_interactions
   delete "intrebarile-mele/tot", to: "ai_interactions#destroy_all", as: :destroy_all_ai_interactions
@@ -82,6 +93,15 @@ Rails.application.routes.draw do
     end
     resources :reviews, only: %i[index destroy]
     resources :tools, only: %i[index edit update]
+    resources :specialists, only: %i[index show destroy] do
+      member do
+        patch :approve
+        patch :reject
+        patch :suspend
+        patch :toggle_featured
+      end
+    end
+    resources :guide_approvals, only: %i[index update destroy]
     resource :settings, only: %i[show update]
   end
 

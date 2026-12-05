@@ -19,6 +19,11 @@
         <span class="inline-block text-xs px-2.5 py-1 rounded-full bg-white/20 text-white font-medium mb-2">
           <%= @guide.category %>
         </span>
+        <% if @confirmed_specialists.any? %>
+          <span class="inline-block text-xs px-2.5 py-1 rounded-full bg-emerald-400/90 text-emerald-950 font-semibold mb-2 ml-1">
+            ✓ Revizuit de specialist
+          </span>
+        <% end %>
         <h1 class="text-2xl font-bold leading-snug"><%= @guide.title %></h1>
       </div>
     </div>
@@ -84,6 +89,10 @@
         </div>
       </div>
     <% end %>
+
+    <%# ── Specialists ── %>
+    <%= render "guides/specialists", guide: @guide,
+        confirmed_specialists: @confirmed_specialists, my_approval: @my_approval %>
 
     <%# ── Community Q&A ── %>
     <% if @shared_questions.any? %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_000007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -108,6 +108,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000005) do
     t.index ["guide_id"], name: "index_favorites_on_guide_id"
     t.index ["user_id", "guide_id"], name: "index_favorites_on_user_id_and_guide_id", unique: true
     t.index ["user_id"], name: "index_favorites_on_user_id"
+  end
+
+  create_table "guide_approvals", force: :cascade do |t|
+    t.bigint "guide_id", null: false
+    t.bigint "specialist_profile_id", null: false
+    t.boolean "confirmed_by_admin", default: false, null: false
+    t.bigint "confirmed_by_id"
+    t.datetime "confirmed_at"
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["confirmed_by_admin"], name: "index_guide_approvals_on_confirmed_by_admin"
+    t.index ["guide_id", "specialist_profile_id"], name: "index_guide_approvals_on_guide_id_and_specialist_profile_id", unique: true
+    t.index ["guide_id"], name: "index_guide_approvals_on_guide_id"
+    t.index ["specialist_profile_id"], name: "index_guide_approvals_on_specialist_profile_id"
   end
 
   create_table "guide_tools", force: :cascade do |t|
@@ -346,6 +361,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000005) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "specialist_profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "status", default: 0, null: false
+    t.string "display_name", null: false
+    t.string "slug", null: false
+    t.string "category"
+    t.string "phone"
+    t.boolean "phone_public", default: true, null: false
+    t.string "website"
+    t.string "address"
+    t.text "description"
+    t.boolean "featured", default: false, null: false
+    t.integer "call_clicks_count", default: 0, null: false
+    t.datetime "approved_at"
+    t.bigint "approved_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["featured"], name: "index_specialist_profiles_on_featured"
+    t.index ["slug"], name: "index_specialist_profiles_on_slug", unique: true
+    t.index ["status"], name: "index_specialist_profiles_on_status"
+    t.index ["user_id"], name: "index_specialist_profiles_on_user_id", unique: true
+  end
+
   create_table "steps", force: :cascade do |t|
     t.bigint "guide_id", null: false
     t.integer "position", null: false
@@ -407,6 +445,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000005) do
   add_foreign_key "checkouts", "users"
   add_foreign_key "favorites", "guides"
   add_foreign_key "favorites", "users"
+  add_foreign_key "guide_approvals", "guides"
+  add_foreign_key "guide_approvals", "specialist_profiles"
   add_foreign_key "guide_tools", "guides"
   add_foreign_key "guide_tools", "tools"
   add_foreign_key "repair_sessions", "guides"
@@ -422,6 +462,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000005) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "specialist_profiles", "users"
   add_foreign_key "steps", "guides"
   add_foreign_key "stop_conditions", "guides"
 end

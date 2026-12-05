@@ -1,0 +1,40 @@
+<% content_for :title, "Revizuiri ghiduri" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-4">Revizuiri de la specialiști</h1>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+        <th class="px-4 py-2 font-semibold">Ghid</th>
+        <th class="px-4 py-2 font-semibold">Specialist</th>
+        <th class="px-4 py-2 font-semibold">Status</th>
+        <th class="px-4 py-2"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% @approvals.each do |a| %>
+        <tr>
+          <td class="px-4 py-2 text-slate-700"><%= link_to a.guide.title, guide_path(a.guide), target: "_blank", class: "hover:underline" %></td>
+          <td class="px-4 py-2 text-slate-600"><%= link_to a.specialist_profile.display_name, admin_specialist_path(a.specialist_profile), class: "hover:underline" %></td>
+          <td class="px-4 py-2">
+            <% if a.confirmed_by_admin? %>
+              <span class="text-xs text-emerald-600 font-semibold">✓ confirmat</span>
+            <% else %>
+              <span class="text-xs text-amber-600 font-medium">în așteptare</span>
+            <% end %>
+          </td>
+          <td class="px-4 py-2 text-right whitespace-nowrap">
+            <%= button_to a.confirmed_by_admin? ? "Retrage" : "Confirmă",
+                admin_guide_approval_path(a), method: :patch,
+                class: "btn text-xs px-3 rounded-lg cursor-pointer #{a.confirmed_by_admin? ? 'bg-slate-200 text-slate-600' : 'bg-emerald-600 text-white hover:bg-emerald-700'}" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @approvals.empty? %>
+  <p class="text-slate-500 text-sm mt-4">Nicio revizuire încă.</p>
+<% end %>

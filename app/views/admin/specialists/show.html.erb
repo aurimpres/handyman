@@ -1,0 +1,80 @@
+<% content_for :title, @profile.display_name %>
+
+<div class="max-w-2xl">
+  <%= link_to "← Toți specialiștii", admin_specialists_path, class: "text-sm text-slate-500 hover:text-slate-800" %>
+
+  <div class="flex items-center gap-3 mt-2 mb-4">
+    <h1 class="text-xl font-bold text-slate-800"><%= @profile.display_name %></h1>
+    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600"><%= @profile.status %></span>
+    <% if @profile.featured? %><span class="text-amber-500 text-sm">★ promovat</span><% end %>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-4 text-sm space-y-1.5">
+    <p><span class="text-slate-400">Cont:</span> <%= @profile.user.email_address %></p>
+    <p><span class="text-slate-400">Specializare:</span> <%= @profile.category.presence || "generală" %></p>
+    <p><span class="text-slate-400">Telefon:</span> <%= @profile.phone.presence || "—" %> <%= "(ascuns public)" unless @profile.phone_public? %></p>
+    <p><span class="text-slate-400">Website:</span> <%= @profile.website.presence || "—" %></p>
+    <p><span class="text-slate-400">Adresă:</span> <%= @profile.address.presence || "—" %></p>
+    <p><span class="text-slate-400">Apeluri „Cheamă acum":</span> <%= @profile.call_clicks_count %></p>
+    <% if @profile.description.present? %>
+      <p class="pt-2 text-slate-600 whitespace-pre-line"><%= @profile.description %></p>
+    <% end %>
+  </div>
+
+  <%# Verification documents %>
+  <div class="mt-4">
+    <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Documente de verificare</h2>
+    <% if @profile.credentials.attached? %>
+      <ul class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-sm">
+        <% @profile.credentials.each do |doc| %>
+          <li class="px-4 py-2">
+            <%= link_to doc.filename, url_for(doc), target: "_blank", class: "text-slate-700 underline" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-slate-400 text-sm">Niciun document încărcat.</p>
+    <% end %>
+  </div>
+
+  <%# Actions %>
+  <div class="flex flex-wrap gap-2 mt-4">
+    <% unless @profile.approved? %>
+      <%= button_to "Aprobă", approve_admin_specialist_path(@profile), method: :patch,
+          class: "btn bg-emerald-600 text-white hover:bg-emerald-700 text-sm px-4 rounded-xl cursor-pointer" %>
+    <% end %>
+    <% unless @profile.rejected? %>
+      <%= button_to "Respinge", reject_admin_specialist_path(@profile), method: :patch,
+          class: "btn bg-red-500 text-white hover:bg-red-600 text-sm px-4 rounded-xl cursor-pointer" %>
+    <% end %>
+    <% if @profile.approved? %>
+      <%= button_to "Suspendă", suspend_admin_specialist_path(@profile), method: :patch,
+          class: "btn bg-slate-500 text-white hover:bg-slate-600 text-sm px-4 rounded-xl cursor-pointer" %>
+    <% end %>
+    <%= button_to @profile.featured? ? "Scoate din promovați" : "Promovează",
+        toggle_featured_admin_specialist_path(@profile), method: :patch,
+        class: "btn bg-amber-500 text-white hover:bg-amber-600 text-sm px-4 rounded-xl cursor-pointer" %>
+    <%= button_to "Șterge", admin_specialist_path(@profile), method: :delete,
+        form: { data: { turbo_confirm: "Sigur ștergi acest profil?" } },
+        class: "btn bg-transparent text-red-500 hover:text-red-700 text-sm px-4 cursor-pointer" %>
+  </div>
+
+  <%# Guide approvals by this specialist %>
+  <div class="mt-6">
+    <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Ghiduri revizuite</h2>
+    <% if @approvals.any? %>
+      <ul class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-sm">
+        <% @approvals.each do |a| %>
+          <li class="flex items-center gap-3 px-4 py-2">
+            <%= link_to a.guide.title, guide_path(a.guide), class: "flex-1 min-w-0 text-slate-700 truncate", target: "_blank" %>
+            <%= button_to a.confirmed_by_admin? ? "Retrage confirmarea" : "Confirmă",
+                admin_guide_approval_path(a), method: :patch,
+                class: "btn text-xs px-3 rounded-lg cursor-pointer #{a.confirmed_by_admin? ? 'bg-slate-200 text-slate-600' : 'bg-emerald-600 text-white hover:bg-emerald-700'}" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-slate-400 text-sm">Niciun ghid revizuit.</p>
+    <% end %>
+  </div>
+</div>

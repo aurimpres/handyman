@@ -11,4 +11,10 @@
     <lastmod><%= guide.updated_at.iso8601 %></lastmod>
   </url>
 <% end %>
+<% @specialists.each do |specialist| %>
+  <url>
+    <loc><%= @base %><%= specialist_path(specialist) %></loc>
+    <lastmod><%= specialist.updated_at.iso8601 %></lastmod>
+  </url>
+<% end %>
 </urlset>

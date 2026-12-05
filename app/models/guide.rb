@@ -11,6 +11,8 @@ class Guide < ApplicationRecord
   has_many :repair_sessions, dependent: :destroy
   has_many :reviews, dependent: :destroy
   has_many :favorites, dependent: :destroy
+  has_many :guide_approvals, dependent: :destroy
+  has_many :specialist_profiles, through: :guide_approvals
 
   enum :category, { electric: "electric", instalatii: "instalatii", altele: "altele" }
   enum :difficulty, { incepator: 0, intermediar: 1, avansat: 2 }
@@ -55,6 +57,18 @@ class Guide < ApplicationRecord
   # Informational guides cannot be run as interactive repair sessions.
   def startable?
     !informational?
+  end
+
+  # Approved specialists whose approval of this guide an admin has confirmed.
+  def confirmed_specialists
+    SpecialistProfile.approved
+                     .joins(:guide_approvals)
+                     .where(guide_approvals: { guide_id: id, confirmed_by_admin: true })
+                     .distinct
+  end
+
+  def reviewed_by_specialist?
+    confirmed_specialists.exists?
   end
 
   def to_param
