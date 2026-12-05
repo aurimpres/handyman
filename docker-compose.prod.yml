@@ -1,10 +1,19 @@
 # Production compose — runs the prebuilt ghcr image (no local build, no source mount).
 # Deploy on the server with:  docker compose -f docker-compose.prod.yml up -d
 # (docker-compose.yml is the DEV compose: build + source mount + localhost.)
+
+# Cap each container's JSON log so they can't grow unbounded on the host disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: pgvector/pgvector:pg17
     restart: unless-stopped
+    logging: *default-logging
     environment:
       POSTGRES_USER: handyman
       POSTGRES_PASSWORD: handyman_local
@@ -20,6 +29,7 @@ services:
   mailcatcher:
     image: dockage/mailcatcher
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - "1026:1025"
     labels:
@@ -36,6 +46,7 @@ services:
   web:
     image: ghcr.io/aurimpres/handyman:latest
     restart: unless-stopped
+    logging: *default-logging
     volumes:
       - handyman_storage:/rails/storage
     environment:
