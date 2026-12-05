@@ -39,6 +39,8 @@
 
   <%# Actions %>
   <div class="flex flex-wrap gap-2 mt-4">
+    <%= link_to "Editează", edit_admin_specialist_path(@profile),
+        class: "btn bg-slate-200 text-slate-700 hover:bg-slate-300 text-sm px-4 rounded-xl" %>
     <% unless @profile.approved? %>
       <%= button_to "Aprobă", approve_admin_specialist_path(@profile), method: :patch,
           class: "btn bg-emerald-600 text-white hover:bg-emerald-700 text-sm px-4 rounded-xl cursor-pointer" %>

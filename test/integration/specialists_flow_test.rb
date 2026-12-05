@@ -14,29 +14,38 @@ class SpecialistsFlowTest < ActionDispatch::IntegrationTest
     SpecialistProfile.create!({ user: u, display_name: "Spec #{SecureRandom.hex(2)}", status: :approved }.merge(attrs))
   end
 
-  # ── Application ──
-  test "unverified user cannot apply" do
-    unverified = User.create!(email_address: "nv@example.com", password: "password123")
-    sign_in_as unverified
-    get new_specialist_profile_path
-    assert_redirected_to email_verification_path
+  # ── Admin creates the profile for a registered user (no public self-service) ──
+  test "the public self-service route helper no longer exists" do
+    assert_raises(NameError) { new_specialist_profile_path }
   end
 
-  test "verified user applies and a pending profile is created" do
-    sign_in_as @user
+  test "admin creates a specialist for a registered user" do
+    sign_in_as @admin
     assert_difference -> { SpecialistProfile.count } => 1 do
-      post specialist_profile_path, params: { specialist_profile: { display_name: "Instalatorul Meu", category: "instalatii", phone: "0700111222" } }
+      post admin_specialists_path, params: { specialist_profile: {
+        user_id: @user.id, display_name: "Instalatorul Meu", category: "instalatii",
+        phone: "0700111222", status: "approved"
+      } }
     end
     profile = @user.reload.specialist_profile
-    assert profile.pending?
-    assert_redirected_to edit_specialist_profile_path
+    assert profile.approved?
+    assert_equal @admin, profile.approved_by
+    assert_redirected_to admin_specialist_path(profile)
   end
 
-  test "applying again redirects to edit instead of duplicating" do
-    SpecialistProfile.create!(user: @user, display_name: "Deja")
-    sign_in_as @user
-    get new_specialist_profile_path
-    assert_redirected_to edit_specialist_profile_path
+  test "admin create fails without a user" do
+    sign_in_as @admin
+    assert_no_difference -> { SpecialistProfile.count } do
+      post admin_specialists_path, params: { specialist_profile: { display_name: "No user" } }
+    end
+    assert_response :unprocessable_entity
+  end
+
+  test "admin edits a specialist profile" do
+    profile = SpecialistProfile.create!(user: @user, display_name: "Old")
+    sign_in_as @admin
+    patch admin_specialist_path(profile), params: { specialist_profile: { display_name: "New Name" } }
+    assert_equal "New Name", profile.reload.display_name
   end
 
   # ── Admin approval ──

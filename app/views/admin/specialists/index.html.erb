@@ -1,7 +1,22 @@
 <% content_for :title, "Specialiști" %>
 
-<div class="flex items-center justify-between mb-4">
+<div class="flex items-center justify-between mb-3">
   <h1 class="text-xl font-bold text-slate-800">Specialiști</h1>
+  <%= link_to "+ Adaugă specialist", new_admin_specialist_path,
+      class: "btn bg-slate-900 text-white hover:bg-slate-800 text-sm px-4 rounded-xl" %>
+</div>
+
+<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600 leading-relaxed mb-4">
+  <p class="font-semibold text-slate-700 mb-1">Cum funcționează</p>
+  <ol class="list-decimal list-inside space-y-0.5">
+    <li>Specialistul își face întâi un cont normal în aplicație (și verifică emailul).</li>
+    <li>Aici, „Adaugă specialist", îi alegi contul și îi completezi profilul + documentele de verificare (ex. autorizație ANRE).</li>
+    <li>Setezi statusul pe <strong>approved</strong> ca profilul să devină public la <code>/specialisti</code>.</li>
+    <li>Când un specialist marchează un ghid ca revizuit, confirmă-l din <%= link_to "Revizuiri", admin_guide_approvals_path, class: "underline" %> — abia atunci apare pe ghid cu „Cheamă un specialist acum".</li>
+  </ol>
+</div>
+
+<div class="flex items-center justify-end mb-4">
   <div class="flex gap-2 text-xs">
     <%= link_to "Toți", admin_specialists_path, class: "px-2.5 py-1 rounded-lg #{params[:status].blank? ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'}" %>
     <% SpecialistProfile.statuses.keys.each do |st| %>

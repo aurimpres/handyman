@@ -1,0 +1,16 @@
+<% content_for :title, "Adaugă specialist" %>
+
+<div class="max-w-xl">
+  <%= link_to "← Toți specialiștii", admin_specialists_path, class: "text-sm text-slate-500 hover:text-slate-800" %>
+  <h1 class="text-xl font-bold text-slate-800 mt-2 mb-4">Adaugă specialist</h1>
+
+  <% if @available_users.none? %>
+    <div class="rounded-xl bg-amber-50 border border-amber-100 p-3 text-sm text-amber-800 mb-4">
+      Niciun utilizator disponibil. Specialistul trebuie să aibă deja un cont înregistrat în aplicație.
+    </div>
+  <% end %>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <%= render "form" %>
+  </div>
+</div>
