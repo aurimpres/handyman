@@ -11,3 +11,7 @@ node_modules
 coverage/
 .idea/
 .vscode/
+.claude/
+.github/
+docs/
+test/

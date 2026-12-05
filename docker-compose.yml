@@ -30,7 +30,9 @@ services:
       - proxy
 
   web:
-    build: .
+    build:
+      context: .
+      target: dev
     volumes:
       - .:/rails
       - bundle_cache:/usr/local/bundle
