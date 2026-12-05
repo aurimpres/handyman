@@ -20,7 +20,7 @@ Rails.application.configure do
   config.action_mailer.perform_caching = false
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
-    address: ENV.fetch("SMTP_HOST", "localhost"),
+    address: ENV.fetch("SMTP_ADDRESS", "localhost"),
     port:    ENV.fetch("SMTP_PORT", 1025).to_i
   }
   config.action_mailer.default_url_options = { host: "localhost", port: 3002 }
