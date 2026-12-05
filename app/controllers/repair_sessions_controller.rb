@@ -13,6 +13,7 @@ class RepairSessionsController < ApplicationController
       confirmed_gates: []
     )
     if @session.save
+      remember_repair_session(@session)
       redirect_to @session
     else
       render :new, status: :unprocessable_entity
@@ -102,7 +103,25 @@ class RepairSessionsController < ApplicationController
     @guide = Guide.find_by_slug!(params[:guide_slug])
   end
 
+  # Repair sessions are anonymous and addressed by sequential id, so we authorize
+  # by the per-session token the browser was handed at create time. A session the
+  # current browser does not own is treated as non-existent (404) — this blocks
+  # IDOR enumeration (viewing/driving/saving someone else's session).
   def set_session
     @session = RepairSession.find(params[:id])
+    raise ActiveRecord::RecordNotFound unless owns_repair_session?(@session)
+  end
+
+  def remembered_repair_tokens
+    Array(session[:repair_session_tokens])
+  end
+
+  def remember_repair_session(repair_session)
+    # Cap the list so the cookie can't grow without bound.
+    session[:repair_session_tokens] = (remembered_repair_tokens + [ repair_session.session_token ]).last(50)
+  end
+
+  def owns_repair_session?(repair_session)
+    remembered_repair_tokens.include?(repair_session.session_token)
   end
 end

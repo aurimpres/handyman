@@ -5,11 +5,27 @@ class RepairSessionSaveTest < ActionDispatch::IntegrationTest
     @guide = Guide.create!(title: "Schimbă un bec", slug: "bec-#{SecureRandom.hex(3)}",
                            category: "electric", difficulty: "incepator", estimated_time: 5)
     @guide.steps.create!(position: 1, title: "Oprește curentul", instruction: "...")
-    @session = @guide.repair_sessions.create!(status: :completed, current_step_position: 1, confirmed_gates: [])
+    # Create through the controller so this test's browser session *owns* it
+    # (ownership is required by the IDOR authorization).
+    post guide_repair_sessions_path(@guide)
+    @session = RepairSession.order(:created_at).last
     @session.ai_calls.create!(model: "gemini", call_type: "ask", prompt: "ce șurubelniță folosesc?",
                               response: { "answer" => "Una cu cap plat.", "confidence" => "high", "stop" => false })
     @session.ai_calls.create!(model: "gemini", call_type: "ask", prompt: "e periculos?",
                               response: { "answer" => "Oprește întâi curentul.", "confidence" => "low", "stop" => true })
+    @session.update!(status: :completed)
+  end
+
+  test "a non-owner cannot view the session" do
+    other = open_session
+    other.get repair_session_path(@session)
+    assert_equal 404, other.response.status
+  end
+
+  test "a non-owner cannot save the session" do
+    other = open_session
+    other.post save_repair_session_path(@session)
+    assert_equal 404, other.response.status
   end
 
   test "finish screen renders the save prompt for a guest" do
