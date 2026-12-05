@@ -113,8 +113,20 @@ GUIDE_GENERATE_SYSTEM_PROMPT = <<~PROMPT.freeze
   Răspunde NUMAI cu JSON valid, fără text suplimentar, fără markdown, fără ```json.
   Ghidul trebuie să aibă 4-6 pași practici, clari și concizi.
   Pașii periculoși (contact cu electricitate, apă sub presiune, chimicale) trebuie să aibă safety_gate: true și gate_question completat.
-  difficulty: "incepator" (sub 30 min, unelte simple), "intermediar" (30–60 min, ceva experiență), "avansat" (peste 60 min sau risc ridicat).
-  estimated_time: număr întreg de minute.
+
+  difficulty reflectă riscul și experiența necesară, NU doar durata:
+  - "incepator": unelte simple, fără risc major;
+  - "intermediar": ceva experiență sau unelte electrice;
+  - "avansat": risc ridicat (electric, presiune) sau precizie mare.
+
+  estimated_time: număr întreg de minute, REALIST pentru un începător. NU plafona durata la 45 de minute.
+  Lucrările complexe (montaj ventilator, înlocuire rezervor WC, reparații de gresie) durează realist 60–180 de minute.
+
+  Ton și limbaj:
+  - Adresează-te consecvent la persoana a II-a singular ("tu": verifică, scoate, strânge). Nu folosi pluralul de politețe.
+  - Folosește terminologia românească uzuală, nu traduceri mecanice din engleză:
+    anod de magneziu (nu "anod sacrificial"); siguranță automată (nu "disjunctor"/"breaker");
+    ventilator de baie / de extracție (nu "baie cu ventilator"); protecția diferențială (RCD/RCBO) se montează în tabloul electric, nu la fiecare priză.
 PROMPT
 
 ROMANIAN_CHARS = {
@@ -138,7 +150,15 @@ def guides_call_gemini(title, model)
     {
       "description": "1-2 propoziții ce explică ce face ghidul și de ce ar alege cineva să îl urmeze",
       "difficulty": "incepator" | "intermediar" | "avansat",
-      "estimated_time": <minute ca număr întreg>,
+      "estimated_time": <minute ca număr întreg, realist>,
+      "tools": [
+        {
+          "name": "nume unealtă sau material",
+          "quantity": <număr întreg, implicit 1>,
+          "required": true | false,
+          "category": "electrice" | "instalatii" | "masurare" | "generale"
+        }
+      ],
       "steps": [
         {
           "position": <număr întreg>,
@@ -150,6 +170,7 @@ def guides_call_gemini(title, model)
       ]
     }
 
+    "tools" listează toate uneltele și materialele necesare, astfel încât utilizatorul să le pregătească ÎNAINTE de primul pas.
     Dacă safety_gate este true, gate_question NU poate fi null.
   PROMPT
 
@@ -180,6 +201,19 @@ def guides_persist(topic, json, slug)
         instruction:   s["instruction"],
         safety_gate:   s["safety_gate"] == true,
         gate_question: s["safety_gate"] == true ? s["gate_question"] : nil
+      )
+    end
+
+    Array(json["tools"]).each do |t|
+      name = t["name"].to_s.strip
+      next if name.blank?
+
+      category = Tool.categories.key?(t["category"]) ? t["category"] : "generale"
+      tool = Tool.find_or_create_by!(name: name) { |tt| tt.category = category }
+      guide.guide_tools.create!(
+        tool:     tool,
+        quantity: [ t["quantity"].to_i, 1 ].max,
+        required: t.fetch("required", true) != false
       )
     end
 
@@ -233,7 +267,7 @@ namespace :guides do
   desc "Dump all GUIDE_TOPICS guides from DB into db/seeds/guides_generated.rb"
   task dump_seed: :environment do
     slugs    = GUIDE_TOPICS.map { |t| guides_generate_slug(t[:title]) }
-    guides   = Guide.includes(:steps).where(slug: slugs).order(:category, :slug)
+    guides   = Guide.includes(:steps, guide_tools: :tool).where(slug: slugs).order(:category, :slug)
     out_path = Rails.root.join("db/seeds/guides_generated.rb")
 
     FileUtils.mkdir_p(out_path.dirname)
@@ -252,6 +286,7 @@ namespace :guides do
         f.puts "  gg.difficulty         = #{g.difficulty.to_sym.inspect}"
         f.puts "  gg.estimated_time     = #{g.estimated_time}"
         f.puts "  gg.requires_power_off = #{g.requires_power_off}"
+        f.puts "  gg.informational      = #{g.informational}"
         f.puts "end.tap do |gg|"
         g.steps.ordered.each do |s|
           f.puts "  gg.steps.find_or_create_by!(position: #{s.position}) do |ss|"
@@ -260,6 +295,10 @@ namespace :guides do
           f.puts "    ss.safety_gate  = #{s.safety_gate}"
           f.puts "    ss.gate_question = #{s.gate_question.inspect}" if s.safety_gate?
           f.puts "  end"
+        end
+        g.guide_tools.includes(:tool).sort_by { |gt| gt.tool.name }.each do |gt|
+          f.puts "  tool = Tool.find_or_create_by!(name: #{gt.tool.name.inspect}) { |tt| tt.category = #{gt.tool.category.to_sym.inspect} }"
+          f.puts "  gg.guide_tools.find_or_create_by!(tool: tool) { |x| x.quantity = #{gt.quantity}; x.required = #{gt.required} }"
         end
         f.puts "end"
         f.puts
@@ -279,6 +318,12 @@ namespace :guides do
     end
     puts ""
     puts "Total: #{GUIDE_TOPICS.size} topics | Existing: #{Guide.count} guides in DB"
+  end
+
+  desc "Apply safety audit: flag dangerous/illegal guides informational + recalibrate difficulty"
+  task safety_review: :environment do
+    load Rails.root.join("db/seeds/safety_review.rb")
+    puts "Done. Informational guides: #{Guide.where(informational: true).count}"
   end
 
   desc "Backfill guide embeddings (set FORCE=1 to re-embed every guide)"

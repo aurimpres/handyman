@@ -7,8 +7,10 @@
     <title><%= content_for?(:title) ? yield(:title) + " – " : "" %>Cum Dreg</title>
     <meta name="description" content="<%= content_for?(:description) ? yield(:description) : "Ghid pas cu pas pentru reparații casnice" %>">
 
-    <%# Only cumdreg.ro (production) is indexed; staging stays out of search. %>
-    <% if Current.production_host? %>
+    <%# Only cumdreg.ro (production) is indexed; staging stays out of search.
+        Pages that opt in via content_for(:robots_noindex) (e.g. per-user repair
+        sessions) are kept out of the index to avoid duplicate/thin content. %>
+    <% if Current.production_host? && !content_for?(:robots_noindex) %>
       <link rel="canonical" href="https://cumdreg.ro<%= request.path %>">
     <% else %>
       <meta name="robots" content="noindex, nofollow">

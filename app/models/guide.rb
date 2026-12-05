@@ -15,6 +15,11 @@ class Guide < ApplicationRecord
   enum :category, { electric: "electric", instalatii: "instalatii", altele: "altele" }
   enum :difficulty, { incepator: 0, intermediar: 1, avansat: 2 }
 
+  # Feedback is only surfaced once a guide has at least this many reviews — below
+  # it, a lone "0% · 1" or a wall of "Fără feedback" badges erodes trust more than
+  # it informs.
+  FEEDBACK_DISPLAY_THRESHOLD = 3
+
   validates :title, presence: true
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9-]+\z/ }
   validates :category, presence: true
@@ -40,6 +45,16 @@ class Guide < ApplicationRecord
   def helpful_percentage
     return 0 if reviews_count.to_i.zero?
     (helpful_count.to_f / reviews_count * 100).round
+  end
+
+  # Whether there's enough feedback to show aggregates publicly.
+  def feedback_displayable?
+    reviews_count.to_i >= FEEDBACK_DISPLAY_THRESHOLD
+  end
+
+  # Informational guides cannot be run as interactive repair sessions.
+  def startable?
+    !informational?
   end
 
   def to_param

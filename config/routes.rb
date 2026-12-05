@@ -47,6 +47,7 @@ Rails.application.routes.draw do
 
   root "guides#index"
   get  "ghiduri",  to: "guides#catalog", as: :catalog
+  get  "sitemap.xml", to: "sitemaps#index", as: :sitemap, defaults: { format: "xml" }
   post "identify", to: "part_identifications#create"
   post "search",   to: "searches#create"
 

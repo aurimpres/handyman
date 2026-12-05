@@ -14,17 +14,15 @@ module ApplicationHelper
     end
   end
 
-  # Compact helpfulness badge: "👍 85% · 20" when there's feedback, else a muted
-  # placeholder. `light` tints it for dark backgrounds (hero/footer).
+  # Compact helpfulness badge: "👍 85% · 20" once a guide has enough feedback to
+  # be meaningful. Below the threshold we show nothing rather than a discouraging
+  # "Fără feedback" / "0% · 1" placeholder. `light` tints it for dark backgrounds.
   def helpful_badge(guide, light: false)
-    if guide.reviews_count.to_i.positive?
-      tone = light ? "text-white/80" : "text-slate-500"
-      content_tag(:span, class: "inline-flex items-center gap-1 text-xs font-semibold #{tone}") do
-        "👍 #{guide.helpful_percentage}% · #{guide.reviews_count}"
-      end
-    else
-      tone = light ? "text-white/50" : "text-slate-300"
-      content_tag(:span, "Fără feedback", class: "text-[11px] font-medium #{tone}")
+    return unless guide.feedback_displayable?
+
+    tone = light ? "text-white/80" : "text-slate-500"
+    content_tag(:span, class: "inline-flex items-center gap-1 text-xs font-semibold #{tone}") do
+      "👍 #{guide.helpful_percentage}% · #{guide.reviews_count}"
     end
   end
 end

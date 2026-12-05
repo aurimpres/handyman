@@ -9,6 +9,8 @@
   <% end %>
 <% end %>
 
+<%= render "guides/how_to_json_ld", guide: @guide %>
+
 <div class="page pb-8">
   <%# ── Header ── %>
   <div class="hero-header">
@@ -32,6 +34,9 @@
     <div class="flex justify-end">
       <%= render "guides/favorite_button", guide: @guide %>
     </div>
+
+    <%# ── Tools & materials ── %>
+    <%= render "guides/tools", guide: @guide %>
 
     <%# ── Steps preview ── %>
     <% if @guide.steps.any? %>
@@ -58,15 +63,27 @@
     <% end %>
 
     <%# ── CTA ── %>
-    <%= link_to new_guide_repair_session_path(@guide),
-        class: "btn btn-primary btn-full text-base mt-4" do %>
-      Începe reparația
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-      </svg>
-    <% end %>
+    <% if @guide.startable? %>
+      <%= link_to new_guide_repair_session_path(@guide),
+          class: "btn btn-primary btn-full text-base mt-4" do %>
+        Începe reparația
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      <% end %>
 
-    <%= render "shared/ai_guide_disclaimer" %>
+      <%= render "shared/ai_guide_disclaimer" %>
+    <% else %>
+      <div class="rounded-2xl border border-red-200 bg-red-50 p-4 flex gap-3 mt-4">
+        <span class="text-xl shrink-0" aria-hidden="true">🚫</span>
+        <div class="text-sm text-red-900 leading-relaxed">
+          <strong>Lucrare pentru specialist autorizat.</strong>
+          Acest ghid este doar informativ — lucrarea presupune risc major (electrocutare, suprapresiune)
+          sau intervenție pe o instalație sigilată legal, așa că nu poate fi parcursă ca sesiune pas cu pas.
+          Apelează la un <strong>electrician/instalator autorizat</strong> (ex. ANRE pentru lucrări electrice).
+        </div>
+      </div>
+    <% end %>
 
     <%# ── Community Q&A ── %>
     <% if @shared_questions.any? %>
@@ -87,13 +104,11 @@
     <div class="pt-4">
       <div class="flex items-center justify-between px-1 mb-3">
         <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Feedback</h2>
-        <span class="text-xs text-slate-500 font-medium">
-          <% if @guide.reviews_count.positive? %>
+        <% if @guide.feedback_displayable? %>
+          <span class="text-xs text-slate-500 font-medium">
             👍 <%= @guide.helpful_percentage %>% din <%= @guide.reviews_count %>
-          <% else %>
-            Niciun feedback încă
-          <% end %>
-        </span>
+          </span>
+        <% end %>
       </div>
 
       <% if authenticated? %>
