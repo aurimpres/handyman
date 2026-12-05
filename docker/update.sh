@@ -10,4 +10,7 @@ COMPOSE="docker compose -f docker-compose.prod.yml"
 $COMPOSE pull web
 $COMPOSE up -d
 
+# Reclaim the now-dangling previous image so the disk doesn't creep up each deploy.
+docker image prune -f
+
 echo "Done. Handyman updated and restarted."
