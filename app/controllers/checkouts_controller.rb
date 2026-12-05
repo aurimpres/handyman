@@ -1,5 +1,5 @@
 class CheckoutsController < ApplicationController
-  before_action :require_authentication
+  before_action :require_authentication, :require_email_verified
 
   def new
     @packs = Checkout::CREDIT_PACKS

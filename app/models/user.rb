@@ -15,6 +15,16 @@ class User < ApplicationRecord
     ai_consent_at.present?
   end
 
+  # Atomically spend one credit; never drops below zero under concurrency.
+  # Returns true if a credit was spent.
+  def spend_credit!
+    with_lock do
+      return false unless credits.positive?
+      decrement!(:credits)
+    end
+    true
+  end
+
   normalizes :email_address, with: -> e { e.strip.downcase }
 
   validates :email_address, presence: true, uniqueness: true,
