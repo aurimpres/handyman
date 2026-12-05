@@ -1,0 +1,40 @@
+<%# "Cheamă un specialist acum" — admin-confirmed specialists for this guide. %>
+<% if confirmed_specialists.any? %>
+  <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+    <p class="text-sm font-bold text-emerald-800 mb-3">Cheamă un specialist acum</p>
+    <div class="space-y-3">
+      <% confirmed_specialists.each do |specialist| %>
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <%= link_to specialist.display_name, specialist_path(specialist), class: "font-semibold text-slate-900 hover:underline" %>
+            <% if specialist.category.present? %>
+              <span class="block text-xs text-slate-500"><%= specialist.category %></span>
+            <% end %>
+          </div>
+          <%= render "specialists/call_button", specialist: specialist %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<%# Specialist self-service: mark / unmark this guide as reviewed. %>
+<% if current_user&.specialist? %>
+  <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+    <% if my_approval %>
+      <p class="text-sm text-slate-600 mb-2">
+        <% if my_approval.confirmed_by_admin? %>
+          ✓ Ai revizuit acest ghid (confirmat de administrator).
+        <% else %>
+          ⏳ Ai marcat acest ghid ca revizuit — așteaptă confirmarea unui administrator.
+        <% end %>
+      </p>
+      <%= button_to "Retrage revizuirea", guide_approval_path(my_approval), method: :delete,
+          class: "btn bg-transparent text-red-500 hover:text-red-700 text-sm px-0 cursor-pointer" %>
+    <% else %>
+      <p class="text-sm text-slate-600 mb-2">Ești specialist? Marchează acest ghid ca revizuit de tine.</p>
+      <%= button_to "Marchează ca revizuit", guide_approvals_path, params: { guide_slug: guide.slug },
+          class: "btn btn-primary text-sm px-4 rounded-xl cursor-pointer" %>
+    <% end %>
+  </div>
+<% end %>

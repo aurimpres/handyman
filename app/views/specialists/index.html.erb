@@ -1,0 +1,48 @@
+<% content_for :title, "Specialiști" %>
+<% content_for :nav_title, "Specialiști" %>
+<% content_for :show_footer, true %>
+
+<div class="page px-4">
+  <div class="max-w-2xl mx-auto pt-6 pb-10">
+    <h1 class="text-2xl font-bold text-slate-900 mb-1">Specialiști verificați</h1>
+    <p class="text-sm text-slate-500 mb-5">Meseriași cu cont verificat de echipa Cum Dreg.</p>
+
+    <%# Category filter %>
+    <div class="flex flex-wrap gap-2 mb-5 text-sm">
+      <%= link_to "Toți", specialists_path,
+          class: "px-3 py-1 rounded-full #{params[:category].blank? ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}" %>
+      <% SpecialistProfile::CATEGORIES.each do |cat| %>
+        <%= link_to cat, specialists_path(category: cat),
+            class: "px-3 py-1 rounded-full #{params[:category] == cat ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}" %>
+      <% end %>
+    </div>
+
+    <% if @profiles.any? %>
+      <div class="space-y-3">
+        <% @profiles.each do |profile| %>
+          <div class="card p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <%= link_to profile.display_name, specialist_path(profile), class: "font-bold text-slate-900 hover:underline" %>
+                  <% if profile.featured? %><span class="text-amber-500 text-sm" title="Promovat">★</span><% end %>
+                </div>
+                <% if profile.category.present? %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500"><%= profile.category %></span>
+                <% end %>
+                <% if profile.description.present? %>
+                  <p class="text-sm text-slate-500 mt-2 line-clamp-2"><%= profile.description %></p>
+                <% end %>
+              </div>
+              <div class="shrink-0">
+                <%= render "specialists/call_button", specialist: profile %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-slate-400 text-sm">Niciun specialist disponibil deocamdată.</p>
+    <% end %>
+  </div>
+</div>

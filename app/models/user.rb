@@ -8,8 +8,15 @@ class User < ApplicationRecord
   # history. Handled explicitly in a before_destroy (no `dependent:`) so the
   # delete/nullify ordering is unambiguous.
   has_many :ai_interactions
+  has_one :specialist_profile, dependent: :destroy
 
   before_destroy :handle_ai_interactions_on_delete
+
+  # An approved specialist (account vetted by an admin). Users without a profile,
+  # or with a pending/rejected one, are not specialists.
+  def specialist?
+    specialist_profile&.approved?
+  end
 
   def ai_consented?
     ai_consent_at.present?
