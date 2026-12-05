@@ -17,10 +17,6 @@
           <li><%= link_to "Acasă", root_path %></li>
           <li><%= link_to "Toate ghidurile", catalog_path %></li>
           <li><%= link_to "Ce au mai întrebat alții", shared_questions_path %></li>
-          <% if authenticated? %>
-            <li><%= link_to "Casa mea", home_items_path %></li>
-            <li><%= link_to "Cere un ghid", guide_requests_path %></li>
-          <% end %>
           <li><%= link_to "Specialiști", specialists_path %></li>
           <li><%= link_to "Devino specialist", specialist_info_path %></li>
           <li><%= link_to "Cum funcționează", how_to_path %></li>
