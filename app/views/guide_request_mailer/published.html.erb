@@ -1,0 +1,10 @@
+<p>Salut!</p>
+
+<p>Ghidul pe care l-ai cerut — „<strong><%= @request.query_text %></strong>" — este acum publicat pe Cum Dreg.</p>
+
+<% if @guide %>
+  <p>Îl poți citi aici:</p>
+  <a href="<%= @link %>" class="btn"><%= @guide.title %></a>
+<% end %>
+
+<p style="color:#64748b;font-size:13px;">Mulțumim că ne-ai spus ce ai nevoie — ne ajută să creștem catalogul.</p>

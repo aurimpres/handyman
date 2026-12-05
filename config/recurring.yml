@@ -16,3 +16,6 @@ production:
   purge_expired_session_photos:
     class: PurgeExpiredSessionPhotosJob
     schedule: every day at 3am
+  maintenance_reminders:
+    class: MaintenanceReminderJob
+    schedule: every day at 8am
