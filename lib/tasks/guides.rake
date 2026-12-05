@@ -221,6 +221,57 @@ def guides_persist(topic, json, slug)
   end
 end
 
+GUIDE_TOOLS_SYSTEM_PROMPT = <<~PROMPT.freeze
+  Ești un expert în reparații casnice. Pe baza titlului, descrierii și pașilor unui ghid existent,
+  deduci lista completă de unelte și materiale necesare.
+  Răspunde NUMAI cu JSON valid (un array), fără text suplimentar, fără markdown, fără ```json.
+  Folosește denumirile românești uzuale (ex. "siguranță automată", nu "disjunctor"; "anod de magneziu", nu "anod sacrificial").
+PROMPT
+
+def guides_backfill_tools(guide, model)
+  steps_text = guide.steps.ordered.map { |s| "#{s.position}. #{s.title}: #{s.instruction}" }.join("\n")
+
+  prompt = <<~PROMPT
+    Ghid: "#{guide.title}"
+    Descriere: #{guide.description}
+    Pași:
+    #{steps_text}
+
+    Returnează un array JSON cu uneltele și materialele necesare pentru acest ghid (fără alte chei):
+    [
+      {
+        "name": "nume unealtă sau material",
+        "quantity": <număr întreg, implicit 1>,
+        "required": true | false,
+        "category": "electrice" | "instalatii" | "masurare" | "generale"
+      }
+    ]
+  PROMPT
+
+  chat = RubyLLM.chat(model: model)
+  chat.with_instructions(GUIDE_TOOLS_SYSTEM_PROMPT)
+  response = chat.ask(prompt)
+
+  text = response.content.strip.gsub(/\A```(?:json)?\s*|\s*```\z/m, "")
+  tools = JSON.parse(text)
+
+  Guide.transaction do
+    Array(tools).each do |t|
+      name = t["name"].to_s.strip
+      next if name.blank?
+
+      category = Tool.categories.key?(t["category"]) ? t["category"] : "generale"
+      tool = Tool.find_or_create_by!(name: name) { |tt| tt.category = category }
+      guide.guide_tools.find_or_create_by!(tool: tool) do |gt|
+        gt.quantity = [ t["quantity"].to_i, 1 ].max
+        gt.required = t.fetch("required", true) != false
+      end
+    end
+  end
+
+  tools.size
+end
+
 namespace :guides do
   desc "Generate AI content for all GUIDE_TOPICS and persist to DB (skips existing slugs). " \
        "Set GUIDES_MODEL env var to override model (default: AI_MODEL_FAST or gemini-1.5-flash). " \
@@ -318,6 +369,35 @@ namespace :guides do
     end
     puts ""
     puts "Total: #{GUIDE_TOPICS.size} topics | Existing: #{Guide.count} guides in DB"
+  end
+
+  desc "Derive tools & materials for guides from their existing description + steps via AI. " \
+       "Skips guides that already have tools (set FORCE=1 to redo). " \
+       "GUIDES_MODEL overrides model; GUIDES_LIMIT=N limits count."
+  task backfill_tools: :environment do
+    model = ENV.fetch("GUIDES_MODEL", ENV.fetch("AI_MODEL_FAST", "gemini-1.5-flash"))
+    scope = ENV["FORCE"] == "1" ? Guide.all : Guide.where.missing(:guide_tools)
+    scope = scope.limit(ENV["GUIDES_LIMIT"].to_i) if ENV["GUIDES_LIMIT"]
+    guides = scope.to_a
+
+    puts "Model: #{model} | Guides to backfill: #{guides.size}"
+    done = 0
+    failed = 0
+
+    guides.each_with_index do |guide, idx|
+      guide.guide_tools.destroy_all if ENV["FORCE"] == "1"
+      count = guides_backfill_tools(guide, model)
+      print "."
+      $stdout.flush
+      done += 1
+      sleep 2 unless idx == guides.size - 1
+    rescue => e
+      puts "\n  [FAIL] #{guide.slug}: #{e.message}"
+      failed += 1
+    end
+
+    puts ""
+    puts "Done. Backfilled: #{done} | Failed: #{failed} | GuideTools total: #{GuideTool.count}"
   end
 
   desc "Apply safety audit: flag dangerous/illegal guides informational + recalibrate difficulty"

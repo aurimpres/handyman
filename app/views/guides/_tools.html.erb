@@ -12,7 +12,13 @@
         <li class="flex items-center gap-3 p-3">
           <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0" aria-hidden="true">🔧</span>
           <span class="flex-1 min-w-0">
-            <span class="text-sm font-medium text-slate-800"><%= gt.tool.name %></span>
+            <% if gt.tool.affiliate_url.present? %>
+              <%= link_to gt.tool.name, gt.tool.affiliate_url,
+                  target: "_blank", rel: "sponsored nofollow noopener",
+                  class: "text-sm font-medium text-amber-700 underline underline-offset-2 hover:text-amber-800" %>
+            <% else %>
+              <span class="text-sm font-medium text-slate-800"><%= gt.tool.name %></span>
+            <% end %>
             <% if gt.quantity.to_i > 1 %>
               <span class="text-xs text-slate-400">× <%= gt.quantity %></span>
             <% end %>
@@ -23,5 +29,10 @@
         </li>
       <% end %>
     </ul>
+    <% if guide_tools.any? { |gt| gt.tool.affiliate_url.present? } %>
+      <p class="text-[11px] text-slate-400 mt-1.5 px-1 leading-relaxed">
+        Unele linkuri către produse sunt afiliate: putem primi un comision dacă cumperi prin ele, fără cost suplimentar pentru tine.
+      </p>
+    <% end %>
   </div>
 <% end %>

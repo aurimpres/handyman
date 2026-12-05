@@ -81,6 +81,7 @@ Rails.application.routes.draw do
       patch :toggle_hidden, on: :member
     end
     resources :reviews, only: %i[index destroy]
+    resources :tools, only: %i[index edit update]
     resource :settings, only: %i[show update]
   end
 

@@ -1,0 +1,38 @@
+<% content_for :title, "Unelte" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-4">Unelte & materiale</h1>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+        <th class="px-4 py-2 font-semibold">Nume</th>
+        <th class="px-4 py-2 font-semibold hidden sm:table-cell">Categorie</th>
+        <th class="px-4 py-2 font-semibold">Link afiliat</th>
+        <th class="px-4 py-2"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% @tools.each do |tool| %>
+        <tr>
+          <td class="px-4 py-2 text-slate-700"><%= tool.name %></td>
+          <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= tool.category %></td>
+          <td class="px-4 py-2">
+            <% if tool.affiliate_url.present? %>
+              <span class="text-emerald-600 font-semibold">✓ setat</span>
+            <% else %>
+              <span class="text-slate-300">—</span>
+            <% end %>
+          </td>
+          <td class="px-4 py-2 text-right whitespace-nowrap">
+            <%= link_to "Editează", edit_admin_tool_path(tool), class: "text-slate-600 hover:text-slate-900 font-semibold" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @tools.empty? %>
+  <p class="text-slate-500 text-sm mt-4">Nicio unealtă încă.</p>
+<% end %>
