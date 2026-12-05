@@ -9,6 +9,11 @@ Rails.application.configure do
   config.assume_ssl = true
   config.force_ssl  = false
 
+  # Only serve the known hosts (blocks Host-header injection). /up is excluded so
+  # infra health checks hitting the container by IP still work.
+  config.hosts = %w[cumdreg.ro www.cumdreg.ro handyman.aurim-dev.space]
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
   config.log_level  = :info
   config.log_tags   = [:request_id]
 

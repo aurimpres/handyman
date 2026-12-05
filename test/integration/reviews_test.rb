@@ -52,6 +52,16 @@ class ReviewsTest < ActionDispatch::IntegrationTest
     assert_redirected_to guide_path(@guide)
   end
 
+  test "feedback list does not expose the reviewer's email" do
+    reviewer = User.create!(email_address: "zzqreviewer@example.com", password: "password123", credits: 0)
+    sign_in_as reviewer
+    post guide_review_path(@guide), params: { review: { helpful: "true" } }
+
+    get guide_path(@guide)
+    assert_match "Utilizator", response.body
+    assert_no_match(/zzqreviewer/, response.body)
+  end
+
   test "destroy removes the user's feedback" do
     sign_in_as @user
     @guide.reviews.create!(user: @user, helpful: true)

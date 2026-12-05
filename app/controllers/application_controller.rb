@@ -53,7 +53,7 @@ class ApplicationController < ActionController::Base
 
   def consume_photo_credit
     if current_user
-      current_user.decrement!(:credits)
+      current_user.spend_credit!
     else
       session[:free_analyses_used] = session[:free_analyses_used].to_i + 1
     end

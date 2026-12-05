@@ -69,6 +69,13 @@
       <% end %>
     <% end %>
 
+    <% if authenticated? && !current_user.email_verified? %>
+      <div class="bg-amber-50 border-b border-amber-100 text-amber-800 text-sm text-center px-4 py-2">
+        Verifică-ți adresa de email.
+        <%= link_to "Trimite codul", email_verification_path, class: "font-semibold underline" %>
+      </div>
+    <% end %>
+
     <main>
       <%= yield %>
       <% if content_for?(:show_footer) %>
