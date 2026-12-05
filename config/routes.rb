@@ -79,6 +79,7 @@ Rails.application.routes.draw do
     resources :ai_interactions, only: %i[index destroy] do
       patch :toggle_hidden, on: :member
     end
+    resources :reviews, only: %i[index destroy]
     resource :settings, only: %i[show update]
   end
 

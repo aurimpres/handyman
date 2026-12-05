@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -134,7 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000002) do
     t.datetime "updated_at", null: false
     t.text "description"
     t.integer "reviews_count", default: 0, null: false
-    t.decimal "average_rating", precision: 3, scale: 2, default: "0.0", null: false
+    t.integer "helpful_count", default: 0, null: false
     t.index ["category"], name: "index_guides_on_category"
     t.index ["slug"], name: "index_guides_on_slug", unique: true
   end
@@ -156,10 +156,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000002) do
   create_table "reviews", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "guide_id", null: false
-    t.integer "rating", null: false
     t.text "body"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "helpful", default: true, null: false
     t.index ["guide_id"], name: "index_reviews_on_guide_id"
     t.index ["user_id", "guide_id"], name: "index_reviews_on_user_id_and_guide_id", unique: true
     t.index ["user_id"], name: "index_reviews_on_user_id"

@@ -22,6 +22,7 @@ class RepairSessionsController < ApplicationController
   def show
     @step = @session.current_step
     @guide = @session.guide
+    @user_review = current_user && @guide.reviews.find_by(user: current_user) if @session.completed?
   end
 
   def update

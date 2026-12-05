@@ -83,73 +83,47 @@
       </div>
     <% end %>
 
-    <%# ── Reviews ── %>
+    <%# ── Feedback ── %>
     <div class="pt-4">
       <div class="flex items-center justify-between px-1 mb-3">
-        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Recenzii</h2>
-        <div class="flex items-center gap-1.5">
-          <%= rating_stars(@guide.average_rating) %>
-          <span class="text-xs text-slate-500 font-medium">
-            <% if @guide.reviews_count.positive? %>
-              <%= number_with_precision(@guide.average_rating, precision: 1) %> · <%= @guide.reviews_count %> recenzii
-            <% else %>
-              Nicio recenzie încă
-            <% end %>
-          </span>
-        </div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Feedback</h2>
+        <span class="text-xs text-slate-500 font-medium">
+          <% if @guide.reviews_count.positive? %>
+            👍 <%= @guide.helpful_percentage %>% din <%= @guide.reviews_count %>
+          <% else %>
+            Niciun feedback încă
+          <% end %>
+        </span>
       </div>
 
-      <%# Add / edit form ── %>
       <% if authenticated? %>
-        <%= form_with url: guide_review_path(@guide), method: :post, data: { turbo: false }, class: "card-padded mb-3" do %>
-          <p class="text-sm font-bold text-slate-700 mb-2">
-            <%= @user_review ? "Actualizează recenzia ta" : "Lasă o recenzie" %>
-          </p>
-          <div class="flex items-center gap-2 mb-2">
-            <label class="text-xs text-slate-500 font-medium">Notă</label>
-            <select name="review[rating]"
-                    class="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300">
-              <% (1..5).to_a.reverse.each do |n| %>
-                <option value="<%= n %>" <%= "selected" if (@user_review&.rating || 5) == n %>>
-                  <%= "★" * n %> (<%= n %>)
-                </option>
-              <% end %>
-            </select>
-          </div>
-          <textarea name="review[body]" rows="3" placeholder="Cum a fost? (opțional)"
-                    class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm
-                           focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-transparent mb-2"><%= @user_review&.body %></textarea>
-          <div class="flex gap-2">
-            <button type="submit" class="btn btn-primary text-sm px-4">
-              <%= @user_review ? "Actualizează" : "Trimite" %>
-            </button>
-            <% if @user_review %>
-              <%= button_to "Șterge", guide_review_path(@guide), method: :delete,
-                  form: { data: { turbo: false } },
-                  class: "btn bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm px-4" %>
-            <% end %>
-          </div>
-        <% end %>
+        <%= render "guides/feedback_form", guide: @guide, user_review: @user_review %>
       <% else %>
-        <%= link_to "Autentifică-te ca să lași o recenzie", new_session_path,
+        <%= link_to "Autentifică-te ca să lași feedback", new_session_path,
             class: "block text-center text-sm text-amber-700 font-medium underline mb-3" %>
       <% end %>
 
-      <%# Review list ── %>
+      <%# Feedback list ── %>
       <% if @reviews.any? %>
-        <div class="space-y-2">
+        <div class="space-y-2 mt-3">
           <% @reviews.each do |review| %>
             <div class="card p-4">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-sm font-semibold text-slate-700">
                   <%= review.user.email_address.split("@").first %>
                 </span>
-                <%= rating_stars(review.rating, size: "text-xs") %>
+                <span class="text-xs font-semibold <%= review.helpful? ? 'text-emerald-600' : 'text-slate-400' %>">
+                  <%= review.helpful? ? "👍 M-a ajutat" : "👎 Nu m-a ajutat" %>
+                </span>
               </div>
               <% if review.body.present? %>
                 <p class="text-sm text-slate-500 leading-relaxed"><%= review.body %></p>
               <% end %>
-              <p class="text-xs text-slate-300 font-medium mt-1"><%= l(review.created_at.to_date, format: :long) rescue review.created_at.strftime("%d.%m.%Y") %></p>
+              <% if review.finished_photo.attached? %>
+                <%= image_tag review.finished_photo.variant(resize_to_limit: [ 400, 400 ]),
+                    class: "rounded-xl mt-2 max-w-[12rem] border border-slate-100", loading: "lazy", alt: "Lucrare finalizată" %>
+              <% end %>
+              <p class="text-xs text-slate-300 font-medium mt-1"><%= review.created_at.strftime("%d.%m.%Y") %></p>
             </div>
           <% end %>
         </div>

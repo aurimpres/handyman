@@ -61,6 +61,11 @@
           </div>
         <% end %>
 
+        <% if authenticated? %>
+          <%= render "guides/feedback_form", guide: @guide, user_review: @user_review,
+              redirect_path: repair_session_path(@session) %>
+        <% end %>
+
         <%= link_to "Înapoi la ghiduri", guides_path, class: "btn btn-ghost" %>
       </div>
 
