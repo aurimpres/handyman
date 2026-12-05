@@ -29,6 +29,7 @@ class GuidesController < ApplicationController
     @guide       = Guide.find_by_slug!(params[:slug])
     @reviews     = @guide.reviews.includes(:user).order(created_at: :desc)
     @user_review = current_user && @guide.reviews.find_by(user: current_user)
+    @shared_questions = AiInteraction.public_shared.for_guide(@guide).limit(10)
   end
 
   private

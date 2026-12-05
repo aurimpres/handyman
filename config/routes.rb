@@ -60,11 +60,25 @@ Rails.application.routes.draw do
 
   get "ghidurile-mele", to: "favorites#index", as: :favorites
 
+  # Private AI history ("Întrebările mele"). The /tot route must precede /:id.
+  get    "intrebarile-mele",     to: "ai_interactions#index",       as: :ai_interactions
+  delete "intrebarile-mele/tot", to: "ai_interactions#destroy_all", as: :destroy_all_ai_interactions
+  patch  "intrebarile-mele/:id", to: "ai_interactions#update",       as: :ai_interaction
+  delete "intrebarile-mele/:id", to: "ai_interactions#destroy"
+
+  # Public shared Q&A ("Ce au mai întrebat alții")
+  get  "intrebari",         to: "shared_questions#index", as: :shared_questions
+  get  "intrebari/:id",     to: "shared_questions#show",  as: :shared_question
+  post "intrebari/:id/vot", to: "shared_questions#vote",  as: :vote_shared_question
+
   # Admin panel (custom; gated by require_admin)
   namespace :admin do
     root "dashboard#index"
     resources :users, only: %i[index edit update destroy]
     resources :guides, only: %i[index edit update destroy], param: :slug
+    resources :ai_interactions, only: %i[index destroy] do
+      patch :toggle_hidden, on: :member
+    end
     resource :settings, only: %i[show update]
   end
 
@@ -81,6 +95,7 @@ Rails.application.routes.draw do
       patch :confirm_gate
       post :ask_ai
       post :upload_photo
+      post :save
     end
   end
 end

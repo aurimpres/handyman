@@ -33,8 +33,35 @@
       <div class="card-padded text-center py-12">
         <div class="text-6xl mb-4">✅</div>
         <h2 class="text-2xl font-bold text-slate-900 mb-2">Reparație finalizată!</h2>
-        <p class="text-slate-500 mb-8">Ai parcurs toți pașii cu succes.</p>
-        <%= link_to "Înapoi la ghiduri", guides_path, class: "btn btn-primary" %>
+        <p class="text-slate-500 mb-6">Ai parcurs toți pașii cu succes.</p>
+
+        <% if @session.saved_at? %>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-4 mb-6">
+            <p class="text-sm font-semibold text-emerald-700 mb-2">✓ Salvat în contul tău</p>
+            <%= link_to "Vezi întrebările mele →", ai_interactions_path,
+                class: "text-sm text-emerald-700 font-medium underline" %>
+          </div>
+        <% else %>
+          <% has_convo = @session.has_conversation? %>
+          <div class="rounded-xl bg-amber-50 border border-amber-100 p-4 mb-6 text-left">
+            <p class="text-sm font-bold text-amber-800 mb-1">
+              💾 Salvează acest ghid<%= " și conversația cu AI" if has_convo %>
+            </p>
+            <p class="text-xs text-amber-700 mb-3">
+              <% if authenticated? %>
+                Îl regăsești în „Ghidurile mele”<%= ", iar răspunsurile AI în „Întrebările mele”" if has_convo %>.
+              <% else %>
+                Creează un cont gratuit ca să-l regăsești oricând<%= ", împreună cu răspunsurile AI" if has_convo %>.
+              <% end %>
+            </p>
+            <%= button_to save_repair_session_path(@session), method: :post,
+                class: "btn btn-primary btn-full text-sm" do %>
+              <%= authenticated? ? "Salvează în contul meu" : "Salvează și creează cont" %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= link_to "Înapoi la ghiduri", guides_path, class: "btn btn-ghost" %>
       </div>
 
     <%# ── Stopped ── %>

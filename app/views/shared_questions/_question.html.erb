@@ -1,0 +1,34 @@
+<%# Public Q&A card with like/dislike voting. Locals: question, show_guide (bool). %>
+<% show_guide = local_assigns.fetch(:show_guide, true) %>
+<div class="card-padded" data-controller="vote"
+     data-vote-url-value="<%= vote_shared_question_path(question) %>">
+  <div class="flex gap-2 items-start mb-2">
+    <span class="text-lg shrink-0"><%= question.kind == "photo" ? "📷" : "💬" %></span>
+    <p class="font-semibold text-slate-800 leading-snug">
+      <%= link_to question.query_text.presence || "Întrebare fără text", shared_question_path(question),
+          class: "hover:underline" %>
+    </p>
+  </div>
+
+  <% if question.answer_text.present? %>
+    <p class="text-sm text-slate-500 leading-relaxed whitespace-pre-line line-clamp-4"><%= question.answer_text %></p>
+  <% end %>
+
+  <% if show_guide && question.matched_guide %>
+    <%= link_to guide_path(question.matched_guide),
+        class: "inline-flex items-center gap-1 mt-2 text-xs font-semibold text-amber-700 hover:underline" do %>
+      🔧 Vezi ghidul: <%= question.matched_guide.title %>
+    <% end %>
+  <% end %>
+
+  <div class="flex items-center gap-3 mt-3 pt-3 border-t border-slate-100">
+    <button type="button" data-action="vote#like" data-vote-target="like"
+            class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-emerald-600 bg-transparent border-0 cursor-pointer disabled:opacity-40">
+      👍 <span data-vote-target="likeCount"><%= question.likes_count %></span>
+    </button>
+    <button type="button" data-action="vote#dislike" data-vote-target="dislike"
+            class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-red-500 bg-transparent border-0 cursor-pointer disabled:opacity-40">
+      👎 <span data-vote-target="dislikeCount"><%= question.dislikes_count %></span>
+    </button>
+  </div>
+</div>

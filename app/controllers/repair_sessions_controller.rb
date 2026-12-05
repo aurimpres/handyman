@@ -1,6 +1,6 @@
 class RepairSessionsController < ApplicationController
   before_action :set_guide, only: %i[new create]
-  before_action :set_session, only: %i[show update destroy advance_step retreat_step confirm_gate ask_ai upload_photo]
+  before_action :set_session, only: %i[show update destroy advance_step retreat_step confirm_gate ask_ai upload_photo save]
   before_action :check_photo_credit, only: %i[upload_photo]
 
   def new
@@ -80,6 +80,19 @@ class RepairSessionsController < ApplicationController
       redirect_to @session, alert: photo.errors.full_messages.to_sentence and return
     end
     redirect_to @session
+  end
+
+  # Save a finished session to an account. Logged-in users save immediately;
+  # guests are sent to registration with the session stashed, and the import
+  # runs right after the account is created (RegistrationsController).
+  def save
+    if authenticated?
+      @session.save_for!(current_user)
+      redirect_to ai_interactions_path, notice: "Ghidul și conversația au fost salvate în contul tău."
+    else
+      session[:save_repair_session_id] = @session.id
+      redirect_to new_registration_path, notice: "Creează un cont ca să salvezi ghidul și conversația cu AI."
+    end
   end
 
   private

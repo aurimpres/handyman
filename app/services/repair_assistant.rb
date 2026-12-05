@@ -62,6 +62,7 @@ class RepairAssistant
       output_tokens: tokens&.output.to_i,
       duration_ms:  ms,
       call_type:    photo_blob ? "vision" : "ask",
+      prompt:       question.presence,
       response:     result
     )
 
@@ -148,7 +149,7 @@ class RepairAssistant
     errors
   end
 
-  def log_call(model:, input_tokens:, output_tokens:, duration_ms:, call_type:, response: nil)
+  def log_call(model:, input_tokens:, output_tokens:, duration_ms:, call_type:, response: nil, prompt: nil)
     cost = estimate_cost_cents(model: model, input: input_tokens, output: output_tokens)
     AiCall.create!(
       repair_session:       @session,
@@ -158,6 +159,7 @@ class RepairAssistant
       duration_ms:          duration_ms,
       estimated_cost_cents: cost,
       call_type:            call_type,
+      prompt:               prompt,
       response:             response
     )
   end

@@ -6,6 +6,7 @@ module Admin
       @guides_count    = Guide.count
       @reviews_count   = Review.count
       @favorites_count = Favorite.count
+      @shared_questions_count = AiInteraction.where(shared: true).count
       @recent_users    = User.order(created_at: :desc).limit(5)
     end
   end

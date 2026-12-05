@@ -8,7 +8,8 @@
        ["Administratori", @admins_count, admin_users_path],
        ["Ghiduri", @guides_count, admin_guides_path],
        ["Recenzii", @reviews_count, nil],
-       ["Favorite", @favorites_count, nil]
+       ["Favorite", @favorites_count, nil],
+       ["Întrebări publice", @shared_questions_count, admin_ai_interactions_path]
      ].each do |label, count, path| %>
     <% card = capture do %>
       <p class="text-2xl font-bold text-slate-800"><%= count %></p>

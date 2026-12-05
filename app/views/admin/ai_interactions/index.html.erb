@@ -1,0 +1,45 @@
+<% content_for :title, "Întrebări publice" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-4">Întrebări publice</h1>
+
+<% if @interactions.any? %>
+  <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+          <th class="px-4 py-2 font-semibold">Întrebare</th>
+          <th class="px-4 py-2 font-semibold hidden sm:table-cell">Autor</th>
+          <th class="px-4 py-2 font-semibold hidden sm:table-cell">Vot</th>
+          <th class="px-4 py-2 font-semibold">Stare</th>
+          <th class="px-4 py-2"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% @interactions.each do |interaction| %>
+          <tr class="<%= "opacity-50" if interaction.hidden? %>">
+            <td class="px-4 py-2 text-slate-700 max-w-xs truncate"><%= interaction.query_text.presence || "(fără text)" %></td>
+            <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= interaction.user&.email_address || "anonim" %></td>
+            <td class="px-4 py-2 text-slate-600 hidden sm:table-cell">👍 <%= interaction.likes_count %> · 👎 <%= interaction.dislikes_count %></td>
+            <td class="px-4 py-2">
+              <% if interaction.hidden? %>
+                <span class="text-xs font-semibold text-red-500">ascunsă</span>
+              <% else %>
+                <span class="text-xs font-semibold text-emerald-600">vizibilă</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-2 text-right whitespace-nowrap space-x-3">
+              <%= button_to interaction.hidden? ? "Re-afișează" : "Ascunde",
+                  toggle_hidden_admin_ai_interaction_path(interaction), method: :patch,
+                  class: "inline text-slate-600 hover:text-slate-900 font-semibold bg-transparent border-0 cursor-pointer" %>
+              <%= button_to "Șterge", admin_ai_interaction_path(interaction), method: :delete,
+                  form: { data: { turbo_confirm: "Ștergi definitiv întrebarea?" }, class: "inline" },
+                  class: "inline text-red-500 hover:text-red-700 font-semibold bg-transparent border-0 cursor-pointer" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="text-slate-500 text-sm">Nicio întrebare publică încă.</p>
+<% end %>

@@ -122,10 +122,14 @@ export default class extends Controller {
 
     const guide = data.guide ? this.guideCard(data.guide) : ""
 
+    const saved = data.saved
+      ? `<p class="text-xs text-slate-400 text-center">💾 Salvat în <a href="/intrebarile-mele" class="underline">întrebările tale</a></p>`
+      : ""
+
     const el = this.resultTarget
     el.className = "mt-3 space-y-3"
     el.classList.remove("hidden")
-    el.innerHTML = answer + guide
+    el.innerHTML = answer + guide + saved
   }
 
   guideCard(g) {

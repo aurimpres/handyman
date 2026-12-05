@@ -31,6 +31,10 @@ body {
   letter-spacing: -0.011em;
 }
 
+/* Guard against any sub-pixel/full-bleed element causing a horizontal scroll on
+   mobile (iOS). `clip` (not `hidden`) keeps `position: sticky` working. */
+html, body { overflow-x: clip; max-width: 100%; }
+
 /* ── Top nav ────────────────────────────────────────────────── */
 .app-nav {
   @apply fixed top-0 inset-x-0 z-30 bg-white/90 backdrop-blur border-b border-slate-100

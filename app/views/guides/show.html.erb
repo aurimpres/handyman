@@ -68,6 +68,21 @@
 
     <%= render "shared/ai_guide_disclaimer" %>
 
+    <%# ── Community Q&A ── %>
+    <% if @shared_questions.any? %>
+      <div class="pt-4">
+        <div class="flex items-center justify-between px-1 mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Întrebări despre acest ghid</h2>
+          <%= link_to "Toate →", shared_questions_path, class: "text-xs text-amber-700 font-medium" %>
+        </div>
+        <div class="space-y-3">
+          <% @shared_questions.each do |question| %>
+            <%= render "shared_questions/question", question: question, show_guide: false %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
     <%# ── Reviews ── %>
     <div class="pt-4">
       <div class="flex items-center justify-between px-1 mb-3">
