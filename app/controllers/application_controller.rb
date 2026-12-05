@@ -58,4 +58,14 @@ class ApplicationController < ActionController::Base
       session[:free_analyses_used] = session[:free_analyses_used].to_i + 1
     end
   end
+
+  ALLOWED_IMAGE_TYPES = %w[image/png image/jpeg image/jpg image/webp].freeze
+  MAX_UPLOAD_BYTES = 10.megabytes
+
+  # True for a non-empty uploaded image within the allowed types and size. Lets
+  # controllers reject junk/oversized uploads before spending credits or calling AI.
+  def valid_image_upload?(file)
+    file.respond_to?(:content_type) && file.content_type.to_s.in?(ALLOWED_IMAGE_TYPES) &&
+      file.respond_to?(:size) && file.size.to_i.positive? && file.size <= MAX_UPLOAD_BYTES
+  end
 end

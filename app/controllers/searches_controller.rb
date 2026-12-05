@@ -15,6 +15,11 @@ class SearchesController < ApplicationController
                     status: :unprocessable_entity
     end
 
+    if image.present? && !valid_image_upload?(image)
+      return render json: { error: "Fotografie invalidă (JPG, PNG sau WebP, max 10 MB)." },
+                    status: :unprocessable_entity
+    end
+
     unless PartIdentifier.configured?
       return render json: { error: "Serviciul AI nu este configurat." },
                     status: :service_unavailable
