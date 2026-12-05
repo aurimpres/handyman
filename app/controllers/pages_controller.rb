@@ -3,4 +3,5 @@ class PagesController < ApplicationController
   def terms; end
   def how_to; end
   def pricing; end
+  def specialist_info; end
 end

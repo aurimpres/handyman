@@ -66,8 +66,8 @@ Rails.application.routes.draw do
     member { post :contact }
   end
 
-  # Specialist self-service: apply + edit own profile
-  resource :specialist_profile, only: %i[new create edit update], path: "cont/specialist"
+  # Public explainer: how to become a specialist (the form lives in admin)
+  get "devino-specialist", to: "pages#specialist_info", as: :specialist_info
 
   # A specialist marks a guide as reviewed (admin confirms later)
   resources :guide_approvals, only: %i[create destroy]
@@ -93,7 +93,7 @@ Rails.application.routes.draw do
     end
     resources :reviews, only: %i[index destroy]
     resources :tools, only: %i[index edit update]
-    resources :specialists, only: %i[index show destroy] do
+    resources :specialists do
       member do
         patch :approve
         patch :reject

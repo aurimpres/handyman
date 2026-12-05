@@ -1,0 +1,44 @@
+<% content_for :title, "Devino specialist" %>
+<% content_for :nav_title, "Devino specialist" %>
+<% content_for :description, "Cum devii specialist verificat pe Cum Dreg." %>
+<% content_for :show_footer, true %>
+
+<div class="page px-4">
+  <div class="max-w-lg mx-auto pt-6 pb-10 space-y-5">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-2">Devino specialist verificat</h1>
+      <p class="text-sm text-slate-500 leading-relaxed">
+        Ești electrician, instalator sau meseriaș autorizat? Îți facem un profil public pe Cum Dreg,
+        iar vizitatorii te pot găsi și suna direct de pe ghidurile pe care le-ai revizuit.
+      </p>
+    </div>
+
+    <div class="card-padded">
+      <h2 class="text-sm font-bold text-slate-700 mb-3">Cum funcționează</h2>
+      <ol class="space-y-3 text-sm text-slate-600">
+        <li class="flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">1</span>
+          <span>Îți faci un cont normal în aplicație și îți verifici adresa de email.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">2</span>
+          <span>Ne trimiți datele tale (nume/firmă, telefon, zonă) și documentele de autorizare (ex. ANRE), iar echipa Cum Dreg îți verifică și activează profilul.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">3</span>
+          <span>Profilul tău devine public și poți revizui ghiduri. După confirmare, apari pe ele cu butonul „Cheamă un specialist acum".</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="card-padded text-center">
+      <p class="text-sm text-slate-600 mb-3">Vrei să începi?</p>
+      <% if authenticated? %>
+        <p class="text-sm text-slate-500">Scrie-ne la <a href="mailto:contact@cumdreg.ro" class="text-amber-700 underline font-medium">contact@cumdreg.ro</a> cu datele și autorizația ta, de pe adresa contului tău.</p>
+      <% else %>
+        <%= link_to "Creează-ți un cont", new_registration_path, class: "btn btn-primary btn-full text-sm" %>
+        <p class="text-xs text-slate-400 mt-3">Apoi scrie-ne la contact@cumdreg.ro cu datele și autorizația ta.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

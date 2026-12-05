@@ -1,0 +1,79 @@
+<%= form_with model: @profile,
+    url: (@profile.persisted? ? admin_specialist_path(@profile) : admin_specialists_path),
+    method: (@profile.persisted? ? :patch : :post), class: "space-y-4" do |f| %>
+  <% if @profile.errors.any? %>
+    <div class="rounded-xl bg-red-50 border border-red-100 p-3 text-sm text-red-700">
+      <%= @profile.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <label class="block text-sm font-medium text-slate-700 mb-1">Utilizator</label>
+    <% if @profile.persisted? %>
+      <p class="text-sm text-slate-600"><%= @profile.user.email_address %></p>
+    <% else %>
+      <%= f.select :user_id,
+          @available_users.map { |u| [ u.email_address, u.id ] },
+          { include_blank: "— alege un utilizator înregistrat —" },
+          class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    <% end %>
+  </div>
+
+  <div>
+    <%= f.label :display_name, "Nume public / firmă", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.text_field :display_name, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <%= f.label :category, "Specializare", class: "block text-sm font-medium text-slate-700 mb-1" %>
+      <%= f.select :category, [ [ "generală", "" ] ] + SpecialistProfile::CATEGORIES.map { |c| [ c, c ] },
+          {}, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    </div>
+    <div>
+      <%= f.label :status, "Status", class: "block text-sm font-medium text-slate-700 mb-1" %>
+      <%= f.select :status, SpecialistProfile.statuses.keys.map { |s| [ s, s ] },
+          {}, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :phone, "Telefon", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.telephone_field :phone, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    <label class="flex items-center gap-2 text-sm text-slate-600 mt-2">
+      <%= f.check_box :phone_public, class: "rounded border-slate-300" %>
+      Afișează butonul „Cheamă acum" pe ghidurile revizuite
+    </label>
+  </div>
+
+  <div>
+    <%= f.label :website, "Website", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.url_field :website, placeholder: "https://…", class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+  </div>
+
+  <div>
+    <%= f.label :address, "Adresă / zonă", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.text_field :address, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+  </div>
+
+  <div>
+    <%= f.label :description, "Descriere", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.text_area :description, rows: 4, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm text-slate-700">
+    <%= f.check_box :featured, class: "rounded border-slate-300" %>
+    Promovat (apare primul în listă)
+  </label>
+
+  <div>
+    <%= f.label :credentials, "Documente de verificare", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.file_field :credentials, multiple: true, accept: "image/*,application/pdf", class: "block w-full text-sm text-slate-600" %>
+    <% if @profile.credentials.attached? %>
+      <p class="text-xs text-slate-500 mt-1"><%= @profile.credentials.count %> document(e) încărcate.</p>
+    <% end %>
+  </div>
+
+  <%= f.submit (@profile.persisted? ? "Salvează" : "Creează specialist"),
+      class: "w-full btn bg-slate-900 text-white hover:bg-slate-800 py-2.5 rounded-xl font-medium cursor-pointer" %>
+<% end %>
