@@ -1,0 +1,33 @@
+<% content_for :title, (@question.query_text.presence || "Întrebare") %>
+<% content_for :nav_title, "Întrebare" %>
+<% content_for :show_footer, true %>
+<% content_for :nav_back do %>
+  <%= link_to shared_questions_path, class: "app-nav__back" do %>
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+    </svg>
+  <% end %>
+<% end %>
+
+<div class="page">
+  <div class="hero-header">
+    <p class="text-white/60 text-xs font-semibold uppercase tracking-widest mb-2">Întrebare partajată</p>
+    <h1 class="text-xl font-bold leading-snug"><%= @question.query_text.presence || "Întrebare fără text" %></h1>
+  </div>
+
+  <div class="px-4 pt-5 space-y-4 pb-8">
+    <%= render "shared_questions/question", question: @question, show_guide: true %>
+
+    <% if @guide %>
+      <div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 px-1 mb-2">Ghid recomandat</h2>
+        <%= render "guides/card", guide: @guide %>
+      </div>
+    <% end %>
+
+    <p class="text-center">
+      <%= link_to "← Vezi toate întrebările", shared_questions_path,
+          class: "text-sm text-amber-700 font-medium hover:underline" %>
+    </p>
+  </div>
+</div>

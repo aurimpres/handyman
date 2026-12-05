@@ -1,0 +1,69 @@
+<% content_for :title, "Întrebările mele" %>
+<% content_for :nav_title, "Întrebările mele" %>
+<% content_for :show_footer, true %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-extrabold tracking-tight">Întrebările mele</h1>
+    <p class="text-white/70 text-sm mt-1">Istoricul întrebărilor tale către AI.</p>
+  </div>
+
+  <div class="px-4 pt-5 space-y-3 pb-8">
+    <% if @interactions.any? %>
+      <div class="flex justify-end">
+        <%= button_to "Șterge tot", destroy_all_ai_interactions_path, method: :delete,
+            form: { data: { turbo_confirm: "Sigur ștergi tot istoricul? Acțiunea e permanentă." } },
+            class: "text-xs text-slate-400 hover:text-red-500 bg-transparent border-0 cursor-pointer" %>
+      </div>
+
+      <% @interactions.each do |interaction| %>
+        <div class="card-padded">
+          <div class="flex gap-2 items-start mb-2">
+            <span class="text-lg shrink-0"><%= interaction.kind == "photo" ? "📷" : "💬" %></span>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 leading-snug"><%= interaction.query_text.presence || "(fără text)" %></p>
+              <p class="text-xs text-slate-300 font-medium mt-0.5"><%= interaction.created_at.strftime("%d.%m.%Y") %></p>
+            </div>
+          </div>
+
+          <% if interaction.answer_text.present? %>
+            <p class="text-sm text-slate-500 leading-relaxed whitespace-pre-line line-clamp-4"><%= interaction.answer_text %></p>
+          <% end %>
+
+          <% if interaction.matched_guide %>
+            <%= link_to guide_path(interaction.matched_guide),
+                class: "inline-flex items-center gap-1 mt-2 text-xs font-semibold text-amber-700 hover:underline" do %>
+              🔧 <%= interaction.matched_guide.title %>
+            <% end %>
+          <% end %>
+
+          <div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+            <% if interaction.shared? %>
+              <span class="text-xs font-semibold text-emerald-600">● Publică</span>
+              <%= button_to "Retrage", ai_interaction_path(interaction), method: :patch,
+                  params: { shared: "false" },
+                  class: "text-xs text-slate-500 hover:text-slate-700 bg-transparent border-0 cursor-pointer" %>
+            <% elsif interaction.shareable? %>
+              <%= button_to "Fă publică", ai_interaction_path(interaction), method: :patch,
+                  params: { shared: "true" },
+                  form: { data: { turbo_confirm: "Întrebarea și răspunsul devin informație publică. Continui?" } },
+                  class: "text-xs font-semibold text-amber-700 hover:underline bg-transparent border-0 cursor-pointer" %>
+            <% else %>
+              <span class="text-xs text-slate-300">Nu poate fi făcută publică</span>
+            <% end %>
+
+            <%= button_to "Șterge", ai_interaction_path(interaction), method: :delete,
+                class: "ml-auto text-xs text-slate-400 hover:text-red-500 bg-transparent border-0 cursor-pointer" %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center py-16">
+        <p class="text-4xl mb-3">💬</p>
+        <p class="text-slate-500 font-semibold mb-1">Nicio întrebare încă</p>
+        <p class="text-slate-400 text-sm mb-4">Întrebările tale către AI apar aici automat.</p>
+        <%= link_to "Întreabă acum", root_path, class: "btn btn-primary text-sm px-5" %>
+      </div>
+    <% end %>
+  </div>
+</div>

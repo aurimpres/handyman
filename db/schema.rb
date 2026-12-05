@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -54,9 +54,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000004) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "response"
+    t.text "prompt"
     t.index ["call_type"], name: "index_ai_calls_on_call_type"
     t.index ["created_at"], name: "index_ai_calls_on_created_at"
     t.index ["repair_session_id"], name: "index_ai_calls_on_repair_session_id"
+  end
+
+  create_table "ai_interactions", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "matched_guide_id"
+    t.string "kind", default: "text", null: false
+    t.text "query_text"
+    t.text "answer_text"
+    t.string "status"
+    t.boolean "shared", default: false, null: false
+    t.datetime "shared_at"
+    t.integer "likes_count", default: 0, null: false
+    t.integer "dislikes_count", default: 0, null: false
+    t.boolean "hidden", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["matched_guide_id"], name: "index_ai_interactions_on_matched_guide_id"
+    t.index ["shared", "hidden"], name: "index_ai_interactions_on_shared_and_hidden"
+    t.index ["user_id", "created_at"], name: "index_ai_interactions_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_ai_interactions_on_user_id"
   end
 
   create_table "auth_sessions", force: :cascade do |t|
@@ -126,6 +147,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000004) do
     t.string "confirmed_gates", default: [], array: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "saved_at"
     t.index ["guide_id"], name: "index_repair_sessions_on_guide_id"
     t.index ["session_token"], name: "index_repair_sessions_on_session_token", unique: true
     t.index ["status"], name: "index_repair_sessions_on_status"
@@ -377,6 +399,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000004) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "ai_calls", "repair_sessions"
+  add_foreign_key "ai_interactions", "guides", column: "matched_guide_id"
+  add_foreign_key "ai_interactions", "users"
   add_foreign_key "auth_sessions", "users"
   add_foreign_key "checkouts", "users"
   add_foreign_key "favorites", "guides"

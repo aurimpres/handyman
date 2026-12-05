@@ -31,10 +31,14 @@ class SearchesController < ApplicationController
                     status: :service_unavailable
     end
 
+    status = ai&.dig("status") || "unclear"
+    saved  = record_interaction(query, image, status, ai&.dig("message"), guide)
+
     render json: {
-      status:  ai&.dig("status") || "unclear",
+      status:  status,
       message: ai&.dig("message"),
-      guide:   guide && guide_payload(guide)
+      guide:   guide && guide_payload(guide),
+      saved:   saved
     }
   rescue PartIdentifier::UnconfiguredError
     render json: { error: "Serviciul nu este disponibil momentan." }, status: :service_unavailable
@@ -44,6 +48,25 @@ class SearchesController < ApplicationController
   end
 
   private
+
+  # Saves the interaction to the signed-in user's private history. Anonymous
+  # users get no history (the UI prompts them to register). Never breaks the
+  # search — a failed save just means no history entry. Returns true if stored.
+  def record_interaction(query, image, status, message, guide)
+    return false unless current_user
+
+    current_user.ai_interactions.create!(
+      kind:             image.present? ? "photo" : "text",
+      query_text:       query.presence,
+      answer_text:      message,
+      status:           status,
+      matched_guide_id: guide&.id
+    )
+    true
+  rescue StandardError => e
+    Rails.logger.warn "AiInteraction save failed: #{e.class}: #{e.message}"
+    false
+  end
 
   # Returns { "status", "message" } or nil if the AI call fails — a guide match
   # can still carry the result on its own.

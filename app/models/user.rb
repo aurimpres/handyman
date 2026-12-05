@@ -4,6 +4,12 @@ class User < ApplicationRecord
   has_many :reviews, dependent: :destroy
   has_many :favorites, dependent: :destroy
   has_many :favorited_guides, through: :favorites, source: :guide
+  # On account deletion we keep shared Q&A (anonymized) but drop the private
+  # history. Handled explicitly in a before_destroy (no `dependent:`) so the
+  # delete/nullify ordering is unambiguous.
+  has_many :ai_interactions
+
+  before_destroy :handle_ai_interactions_on_delete
 
   def ai_consented?
     ai_consent_at.present?
@@ -66,5 +72,13 @@ class User < ApplicationRecord
 
   def clear_password_reset!
     update!(password_reset_code: nil, password_reset_expires_at: nil)
+  end
+
+  private
+
+  # GDPR: drop private AI history, keep shared Q&A as anonymous public content.
+  def handle_ai_interactions_on_delete
+    ai_interactions.where(shared: false).delete_all
+    ai_interactions.where(shared: true).update_all(user_id: nil)
   end
 end
