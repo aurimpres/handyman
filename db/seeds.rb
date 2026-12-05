@@ -36,6 +36,17 @@ prize.steps.find_or_create_by!(position: 4) do |s|
   s.safety_gate  = false
 end
 
+# Tools & materials for the prize guide (showcases the "Unelte și materiale" UI).
+{
+  "Șurubelniță cu cap plat" => [ :electrice, 1, true ],
+  "Creion de tensiune"      => [ :masurare,  1, true ],
+  "Priză nouă"              => [ :electrice, 1, true ],
+  "Clește patent"           => [ :electrice, 1, false ]
+}.each do |name, (cat, qty, req)|
+  tool = Tool.find_or_create_by!(name: name) { |t| t.category = cat }
+  prize.guide_tools.find_or_create_by!(tool: tool) { |gt| gt.quantity = qty; gt.required = req }
+end
+
 robinet = Guide.find_or_create_by!(slug: "inlocuire-robinet-bucatarie") do |g|
   g.title          = "Înlocuire robinet de bucătărie"
   g.description    = "Schimbă un robinet care picură sau este uzat fără să chemi un instalator."
@@ -75,5 +86,19 @@ robinet.steps.find_or_create_by!(position: 5) do |s|
   s.safety_gate  = true
   s.gate_question = "Nu există scurgeri la niciuna din îmbinări după 2 minute?"
 end
+
+# Tools & materials for the robinet guide.
+{
+  "Cheie franceză"    => [ :instalatii, 1, true ],
+  "Robinet nou"       => [ :instalatii, 1, true ],
+  "Bandă de teflon"   => [ :instalatii, 1, true ],
+  "Găleată și prosop" => [ :generale,   1, false ]
+}.each do |name, (cat, qty, req)|
+  tool = Tool.find_or_create_by!(name: name) { |t| t.category = cat }
+  robinet.guide_tools.find_or_create_by!(tool: tool) { |gt| gt.quantity = qty; gt.required = req }
+end
+
+puts "Applying safety review..."
+load Rails.root.join("db/seeds/safety_review.rb")
 
 puts "Done: #{Guide.count} ghiduri, #{Step.count} pași."

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /guides/
+Allow: /ghiduri
+Disallow: /repair_sessions/
+Disallow: /users/
+Disallow: /admin/
+Disallow: /intrebarile-mele
+Disallow: /checkouts
+
+Sitemap: https://cumdreg.ro/sitemap.xml

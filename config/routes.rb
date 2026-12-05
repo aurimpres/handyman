@@ -47,6 +47,7 @@ Rails.application.routes.draw do
 
   root "guides#index"
   get  "ghiduri",  to: "guides#catalog", as: :catalog
+  get  "sitemap.xml", to: "sitemaps#index", as: :sitemap, defaults: { format: "xml" }
   post "identify", to: "part_identifications#create"
   post "search",   to: "searches#create"
 
@@ -80,6 +81,7 @@ Rails.application.routes.draw do
       patch :toggle_hidden, on: :member
     end
     resources :reviews, only: %i[index destroy]
+    resources :tools, only: %i[index edit update]
     resource :settings, only: %i[show update]
   end
 

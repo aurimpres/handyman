@@ -42,7 +42,7 @@
           <% @footer_guides.each do |guide| %>
             <li class="flex items-center justify-between gap-3">
               <%= link_to guide.title, guide_path(guide), class: "truncate" %>
-              <% if guide.reviews_count.positive? %>
+              <% if guide.feedback_displayable? %>
                 <span class="shrink-0 text-xs text-amber-400 font-semibold">
                   👍 <%= guide.helpful_percentage %>%
                 </span>

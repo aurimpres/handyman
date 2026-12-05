@@ -3,6 +3,7 @@ class RepairSessionsController < ApplicationController
              with: -> { redirect_back fallback_location: root_path, alert: "Prea multe întrebări. Așteaptă un moment." }
 
   before_action :set_guide, only: %i[new create]
+  before_action :block_informational_guide, only: %i[new create]
   before_action :set_session, only: %i[show update destroy advance_step retreat_step confirm_gate ask_ai upload_photo save]
   before_action :check_photo_credit, only: %i[upload_photo]
 
@@ -109,6 +110,15 @@ class RepairSessionsController < ApplicationController
 
   def set_guide
     @guide = Guide.find_by_slug!(params[:guide_slug])
+  end
+
+  # Informational guides (dangerous/legally restricted work) can be read but not
+  # run as a step-by-step session — redirect any start attempt back to the guide.
+  def block_informational_guide
+    return if @guide.startable?
+
+    redirect_to guide_path(@guide),
+                alert: "Această lucrare necesită un specialist autorizat și nu poate fi parcursă ca sesiune pas cu pas."
   end
 
   # Repair sessions are anonymous and addressed by sequential id, so we authorize

@@ -1,0 +1,28 @@
+<%# Schema.org HowTo structured data — lets Google and AI answer engines extract
+    the guide's steps precisely (rich results). Only emitted for startable guides;
+    informational (specialist-only) guides are not actionable how-tos. %>
+<% if guide.startable? && guide.steps.any? %>
+  <%
+    data = {
+      "@context"    => "https://schema.org",
+      "@type"       => "HowTo",
+      "name"        => guide.title,
+      "description" => guide.description.to_s,
+      "totalTime"   => "PT#{guide.estimated_time}M",
+      "step"        => guide.steps.ordered.map do |step|
+        {
+          "@type"    => "HowToStep",
+          "position" => step.position,
+          "name"     => step.title,
+          "text"     => step.instruction
+        }
+      end
+    }
+    tool_names = guide.guide_tools.includes(:tool).map { |gt| gt.tool.name }
+    data["tool"] = tool_names.map { |name| { "@type" => "HowToTool", "name" => name } } if tool_names.any?
+    data["image"] = request.base_url + rails_blob_path(guide.image, only_path: true) if guide.image.attached?
+  %>
+  <%= tag.script type: "application/ld+json" do %>
+    <%= raw ERB::Util.json_escape(data.to_json) %>
+  <% end %>
+<% end %>

@@ -1,5 +1,6 @@
 <% content_for :title, "Începe #{@guide.title}" %>
 <% content_for :no_bottom_nav, true %>
+<% content_for :robots_noindex, true %>
 <% content_for :nav_title, @guide.title %>
 <% content_for :nav_back do %>
   <%= link_to guide_path(@guide), class: "app-nav__back" do %>
@@ -27,6 +28,9 @@
         <span>📊 <%= @guide.difficulty %></span>
       </div>
     </div>
+
+    <%# ── Pas 0: unelte și materiale (pregătește tot înainte de start) ── %>
+    <%= render "guides/tools", guide: @guide %>
 
     <%# ── Stop conditions ── %>
     <% if @guide.stop_conditions.any? %>
