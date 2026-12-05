@@ -1,0 +1,38 @@
+<%# Binary "Te-a ajutat?" feedback. Locals: guide; optional user_review, redirect_path. %>
+<% user_review  = local_assigns[:user_review] %>
+<% redirect_path = local_assigns[:redirect_path] %>
+<%= form_with url: guide_review_path(guide), method: :post, multipart: true,
+    data: { turbo: false }, class: "card-padded mb-3 text-left" do %>
+  <% if redirect_path %><%= hidden_field_tag :redirect_to, redirect_path %><% end %>
+
+  <p class="text-sm font-bold text-slate-700 mb-1">Te-a ajutat acest ghid să rezolvi problema?</p>
+  <% if user_review %>
+    <p class="text-xs text-slate-400 mb-3">
+      Ai răspuns: <%= user_review.helpful? ? "👍 Da" : "👎 Nu" %>. Poți actualiza mai jos.
+    </p>
+  <% end %>
+
+  <textarea name="review[body]" rows="2" placeholder="Detalii (opțional)"
+            class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-transparent mb-2"><%= user_review&.body %></textarea>
+
+  <label class="camera-btn mb-2">
+    <%= file_field_tag "review[finished_photo]", accept: "image/*", class: "hidden" %>
+    📷 Poză cu lucrarea finalizată (opțional)
+  </label>
+  <% if user_review&.finished_photo&.attached? %>
+    <%= image_tag user_review.finished_photo.variant(resize_to_limit: [ 200, 200 ]),
+        class: "rounded-xl mb-2 max-w-[8rem] border border-slate-100", alt: "Poza ta" %>
+  <% end %>
+
+  <div class="flex gap-2">
+    <button type="submit" name="review[helpful]" value="true" class="btn btn-primary flex-1 text-sm">👍 Da</button>
+    <button type="submit" name="review[helpful]" value="false" class="btn btn-outline flex-1 text-sm">👎 Nu</button>
+  </div>
+
+  <% if user_review %>
+    <%= button_to "Șterge feedback-ul", guide_review_path(guide), method: :delete,
+        form: { data: { turbo: false }, class: "mt-2" },
+        class: "w-full text-xs text-slate-400 hover:text-red-500 bg-transparent border-0 cursor-pointer" %>
+  <% end %>
+<% end %>

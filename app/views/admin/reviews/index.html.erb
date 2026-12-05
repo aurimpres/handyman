@@ -1,0 +1,43 @@
+<% content_for :title, "Feedback" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-4">Feedback</h1>
+
+<% if @reviews.any? %>
+  <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+          <th class="px-4 py-2 font-semibold">Ghid</th>
+          <th class="px-4 py-2 font-semibold hidden sm:table-cell">Autor</th>
+          <th class="px-4 py-2 font-semibold">Util</th>
+          <th class="px-4 py-2 font-semibold">Poză</th>
+          <th class="px-4 py-2"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% @reviews.each do |review| %>
+          <tr>
+            <td class="px-4 py-2 text-slate-700 max-w-xs truncate"><%= review.guide.title %></td>
+            <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= review.user.email_address %></td>
+            <td class="px-4 py-2"><%= review.helpful? ? "👍 Da" : "👎 Nu" %></td>
+            <td class="px-4 py-2">
+              <% if review.finished_photo.attached? %>
+                <%= image_tag review.finished_photo.variant(resize_to_limit: [ 80, 80 ]),
+                    class: "w-12 h-12 object-cover rounded-lg border border-slate-200" %>
+              <% else %>
+                <span class="text-slate-300">—</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-2 text-right whitespace-nowrap">
+              <%= button_to "Șterge", admin_review_path(review), method: :delete,
+                  form: { data: { turbo_confirm: "Ștergi acest feedback?" }, class: "inline" },
+                  class: "inline text-red-500 hover:text-red-700 font-semibold bg-transparent border-0 cursor-pointer" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="text-slate-500 text-sm">Niciun feedback încă.</p>
+<% end %>

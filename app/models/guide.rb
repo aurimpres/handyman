@@ -22,16 +22,24 @@ class Guide < ApplicationRecord
   validates :estimated_time, numericality: { greater_than: 0 }
 
   scope :by_category, ->(cat) { where(category: cat) }
-  scope :best_rated, -> { order(average_rating: :desc, reviews_count: :desc, title: :asc) }
+  # Ranked by net-helpful (helpful − not-helpful = 2*helpful − total), then by
+  # volume, so a well-reviewed useful guide beats a single lucky "Da".
+  scope :best_rated, -> { order(Arel.sql("(2 * helpful_count - reviews_count) DESC"), reviews_count: :desc, title: :asc) }
 
   after_save_commit :schedule_embedding, if: :embedding_stale?
 
-  # Recomputes the cached rating aggregates from the guide's reviews.
-  def recalculate_rating!
+  # Recomputes the cached feedback aggregates from the guide's reviews.
+  def recalculate_feedback!
     update_columns(
-      reviews_count:  reviews.count,
-      average_rating: reviews.average(:rating)&.round(2) || 0.0
+      reviews_count: reviews.count,
+      helpful_count: reviews.where(helpful: true).count
     )
+  end
+
+  # Share of feedback that found the guide helpful, as a 0–100 integer.
+  def helpful_percentage
+    return 0 if reviews_count.to_i.zero?
+    (helpful_count.to_f / reviews_count * 100).round
   end
 
   def to_param

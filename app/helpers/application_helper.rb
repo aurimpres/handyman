@@ -14,13 +14,17 @@ module ApplicationHelper
     end
   end
 
-  # Renders 5 stars filled up to the rounded rating value.
-  def rating_stars(value, size: "text-sm")
-    filled = value.to_f.round
-    stars = (1..5).map do |i|
-      on = i <= filled
-      content_tag(:span, on ? "★" : "☆", class: on ? "text-amber-400" : "text-slate-300")
+  # Compact helpfulness badge: "👍 85% · 20" when there's feedback, else a muted
+  # placeholder. `light` tints it for dark backgrounds (hero/footer).
+  def helpful_badge(guide, light: false)
+    if guide.reviews_count.to_i.positive?
+      tone = light ? "text-white/80" : "text-slate-500"
+      content_tag(:span, class: "inline-flex items-center gap-1 text-xs font-semibold #{tone}") do
+        "👍 #{guide.helpful_percentage}% · #{guide.reviews_count}"
+      end
+    else
+      tone = light ? "text-white/50" : "text-slate-300"
+      content_tag(:span, "Fără feedback", class: "text-[11px] font-medium #{tone}")
     end
-    content_tag(:span, safe_join(stars), class: "#{size} leading-none")
   end
 end
