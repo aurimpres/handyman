@@ -24,8 +24,8 @@ gem "solid_cable"
 # AI
 gem "ruby_llm", ">= 1.7"
 
-# Active Storage image resizing
-gem "image_processing", "~> 1.2"
+# Active Storage image resizing (>= 2.0.1 fixes GHSA-v99p-m5vm-fqqc)
+gem "image_processing", ">= 2.0.1"
 
 # Deploy (optional – uncomment if switching to Docker/Kamal later)
 # gem "kamal", require: false
@@ -46,6 +46,7 @@ group :development, :test do
   gem "debug", platforms: %i[mri windows], require: "debug/prelude"
   gem "dotenv-rails"
   gem "brakeman", require: false
+  gem "bundler-audit", require: false
   gem "rubocop-rails-omakase", require: false
 end
 

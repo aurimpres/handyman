@@ -1,0 +1,26 @@
+name: Security
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      # Static analysis — reads config/brakeman.ignore; exits non-zero on new
+      # findings. --ensure-ignore-notes forces every ignored warning to carry a note.
+      - name: Brakeman
+        run: bundle exec brakeman -q --no-pager --ensure-ignore-notes
+
+      # Dependency vulnerability scan against the ruby-advisory-db.
+      - name: bundler-audit
+        run: bundle exec bundler-audit check --update
