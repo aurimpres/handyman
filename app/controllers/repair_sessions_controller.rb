@@ -1,4 +1,7 @@
 class RepairSessionsController < ApplicationController
+  rate_limit to: 20, within: 1.minute, only: :ask_ai,
+             with: -> { redirect_back fallback_location: root_path, alert: "Prea multe întrebări. Așteaptă un moment." }
+
   before_action :set_guide, only: %i[new create]
   before_action :set_session, only: %i[show update destroy advance_step retreat_step confirm_gate ask_ai upload_photo save]
   before_action :check_photo_credit, only: %i[upload_photo]
@@ -55,8 +58,13 @@ class RepairSessionsController < ApplicationController
   end
 
   def ask_ai
+    if AiBudget.exceeded?
+      return redirect_to @session, alert: "Serviciul AI e foarte solicitat acum. Încearcă mai târziu."
+    end
+
     assistant = RepairAssistant.new(@session)
     assistant.ask(params[:question].to_s.strip, step: @session.current_step)
+    AiBudget.record_call
     redirect_to @session
   rescue RepairAssistant::InvalidResponseError, StandardError => e
     redirect_to @session, alert: "Eroare AI: #{e.message}"

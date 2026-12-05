@@ -1,4 +1,7 @@
 class SearchesController < ApplicationController
+  rate_limit to: 20, within: 1.minute, only: :create,
+             with: -> { render json: { error: "Prea multe cereri. Așteaptă un moment." }, status: :too_many_requests }
+
   # Only photo searches cost a credit; text questions are free.
   before_action :check_photo_credit, if: -> { params[:image].present? }
 
@@ -25,7 +28,13 @@ class SearchesController < ApplicationController
                     status: :service_unavailable
     end
 
+    if AiBudget.exceeded?
+      return render json: { error: "Serviciul AI e foarte solicitat acum. Încearcă mai târziu." },
+                    status: :service_unavailable
+    end
+
     ai = fetch_ai_answer(query, image)
+    AiBudget.record_call if ai
 
     # Match a guide from the user's own words when available, else the AI's text.
     guide = match_guide(query.presence || ai&.dig("message"))

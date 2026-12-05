@@ -1,4 +1,7 @@
 class SessionsController < ApplicationController
+  rate_limit to: 10, within: 3.minutes, only: :create,
+             with: -> { redirect_to new_session_path, alert: "Prea multe încercări. Încearcă din nou în câteva minute." }
+
   def new
   end
 

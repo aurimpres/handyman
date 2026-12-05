@@ -1,4 +1,7 @@
 class RegistrationsController < ApplicationController
+  rate_limit to: 5, within: 10.minutes, only: :create,
+             with: -> { redirect_to new_registration_path, alert: "Prea multe încercări. Încearcă mai târziu." }
+
   def new
     @user = User.new
   end

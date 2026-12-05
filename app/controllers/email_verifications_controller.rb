@@ -1,5 +1,9 @@
 class EmailVerificationsController < ApplicationController
   before_action :require_authentication
+  rate_limit to: 10, within: 5.minutes, only: :update,
+             with: -> { redirect_to email_verification_path, alert: "Prea multe încercări. Așteaptă câteva minute." }
+  rate_limit to: 3, within: 5.minutes, only: :resend,
+             with: -> { redirect_to email_verification_path, alert: "Ai cerut deja un cod. Așteaptă câteva minute." }
 
   def show
   end
