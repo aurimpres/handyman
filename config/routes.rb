@@ -61,6 +61,13 @@ Rails.application.routes.draw do
 
   get "ghidurile-mele", to: "favorites#index", as: :favorites
 
+  # Cartea tehnică a casei (home inventory + maintenance reminders)
+  resources :home_items, path: "casa-mea"
+  resources :maintenance_reminders, only: %i[update destroy]
+
+  # Guide requests ("Cere un ghid")
+  resources :guide_requests, path: "cereri-ghiduri", only: %i[index create]
+
   # Public specialist directory & profiles
   resources :specialists, only: %i[index show], param: :slug, path: "specialisti" do
     member { post :contact }
@@ -102,6 +109,12 @@ Rails.application.routes.draw do
       end
     end
     resources :guide_approvals, only: %i[index update destroy]
+    resources :guide_requests, only: %i[index] do
+      member do
+        post :generate
+        patch :reject
+      end
+    end
     resource :settings, only: %i[show update]
   end
 

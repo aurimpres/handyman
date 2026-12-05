@@ -1,0 +1,19 @@
+<p>Salut!</p>
+
+<p>Ai lucrări de mentenanță scadente pentru lucrurile din <strong>Casa mea</strong>:</p>
+
+<ul>
+  <% @reminders.each do |r| %>
+    <li>
+      <strong><%= r.task %></strong> — <%= r.home_item.name %>
+      (scadent <%= r.next_due_on.strftime("%d.%m.%Y") %>)
+      <% if r.guide %>
+        · <a href="<%= guide_url(r.guide) %>">vezi ghidul</a>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<a href="<%= @link %>" class="btn">Deschide Casa mea</a>
+
+<p style="color:#64748b;font-size:13px;">Marchează lucrarea ca făcută în aplicație ca să reprogramăm următoarea verificare. Poți dezactiva mementourile oricând.</p>

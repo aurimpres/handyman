@@ -9,6 +9,9 @@ class User < ApplicationRecord
   # delete/nullify ordering is unambiguous.
   has_many :ai_interactions
   has_one :specialist_profile, dependent: :destroy
+  has_many :home_items, dependent: :destroy
+  has_many :maintenance_reminders, dependent: :destroy
+  has_many :guide_requests, dependent: :destroy
 
   before_destroy :handle_ai_interactions_on_delete
 

@@ -1,0 +1,50 @@
+<%= form_with model: @item, class: "space-y-4" do |f| %>
+  <% if @item.errors.any? %>
+    <div class="rounded-xl bg-red-50 border border-red-100 p-3 text-sm text-red-700">
+      <%= @item.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, "Nume", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.text_field :name, placeholder: "ex. Centrală Vaillant / Mașină de spălat Bosch",
+        class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+  </div>
+
+  <div>
+    <%= f.label :category, "Categorie", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.select :category, HomeItem.categories.keys.map { |c| [ c, c ] }, {},
+        class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    <p class="text-xs text-slate-400 mt-1">Pentru centrală, electrocasnic și filtru generăm automat mementouri de mentenanță (editabile).</p>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <%= f.label :brand, "Marcă", class: "block text-sm font-medium text-slate-700 mb-1" %>
+      <%= f.text_field :brand, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    </div>
+    <div>
+      <%= f.label :model, "Model", class: "block text-sm font-medium text-slate-700 mb-1" %>
+      <%= f.text_field :model, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <%= f.label :installed_on, "Instalat la", class: "block text-sm font-medium text-slate-700 mb-1" %>
+      <%= f.date_field :installed_on, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    </div>
+    <div>
+      <%= f.label :last_maintenance_on, "Ultima mentenanță", class: "block text-sm font-medium text-slate-700 mb-1" %>
+      <%= f.date_field :last_maintenance_on, class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :notes, "Note", class: "block text-sm font-medium text-slate-700 mb-1" %>
+    <%= f.text_area :notes, rows: 3, placeholder: "ex. culoare vopsea, cod filtru, serie…",
+        class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+  </div>
+
+  <%= f.submit submit_label, class: "w-full btn btn-primary py-2.5 rounded-xl font-medium cursor-pointer" %>
+<% end %>

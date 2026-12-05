@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_000007) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_000010) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -125,6 +125,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000007) do
     t.index ["specialist_profile_id"], name: "index_guide_approvals_on_specialist_profile_id"
   end
 
+  create_table "guide_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.text "query_text", null: false
+    t.string "status", default: "pending", null: false
+    t.bigint "guide_id"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guide_id"], name: "index_guide_requests_on_guide_id"
+    t.index ["status", "created_at"], name: "index_guide_requests_on_status_and_created_at"
+    t.index ["user_id"], name: "index_guide_requests_on_user_id"
+  end
+
   create_table "guide_tools", force: :cascade do |t|
     t.bigint "guide_id", null: false
     t.bigint "tool_id", null: false
@@ -153,6 +166,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000007) do
     t.boolean "informational", default: false, null: false
     t.index ["category"], name: "index_guides_on_category"
     t.index ["slug"], name: "index_guides_on_slug", unique: true
+  end
+
+  create_table "home_items", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "category", default: "altele", null: false
+    t.string "brand"
+    t.string "model"
+    t.text "notes"
+    t.date "installed_on"
+    t.date "last_maintenance_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "created_at"], name: "index_home_items_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_home_items_on_user_id"
+  end
+
+  create_table "maintenance_reminders", force: :cascade do |t|
+    t.bigint "home_item_id", null: false
+    t.bigint "user_id", null: false
+    t.string "task", null: false
+    t.integer "interval_months", default: 12, null: false
+    t.date "next_due_on", null: false
+    t.bigint "guide_id"
+    t.date "last_notified_on"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active", "next_due_on"], name: "index_maintenance_reminders_on_active_and_next_due_on"
+    t.index ["guide_id"], name: "index_maintenance_reminders_on_guide_id"
+    t.index ["home_item_id"], name: "index_maintenance_reminders_on_home_item_id"
+    t.index ["user_id"], name: "index_maintenance_reminders_on_user_id"
   end
 
   create_table "repair_sessions", force: :cascade do |t|
@@ -447,8 +492,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000007) do
   add_foreign_key "favorites", "users"
   add_foreign_key "guide_approvals", "guides"
   add_foreign_key "guide_approvals", "specialist_profiles"
+  add_foreign_key "guide_requests", "guides"
+  add_foreign_key "guide_requests", "users"
   add_foreign_key "guide_tools", "guides"
   add_foreign_key "guide_tools", "tools"
+  add_foreign_key "home_items", "users"
+  add_foreign_key "maintenance_reminders", "guides"
+  add_foreign_key "maintenance_reminders", "home_items"
+  add_foreign_key "maintenance_reminders", "users"
   add_foreign_key "repair_sessions", "guides"
   add_foreign_key "reviews", "guides"
   add_foreign_key "reviews", "users"

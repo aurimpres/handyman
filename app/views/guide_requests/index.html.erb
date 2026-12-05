@@ -1,0 +1,45 @@
+<% content_for :title, "Cere un ghid" %>
+<% content_for :nav_title, "Cere un ghid" %>
+<% content_for :show_footer, true %>
+
+<div class="page px-4">
+  <div class="max-w-lg mx-auto pt-6 pb-10 space-y-5">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">Cere un ghid</h1>
+      <p class="text-sm text-slate-500">Nu găsești ghidul de care ai nevoie? Spune-ne și îl pregătim. Te anunțăm pe email când e gata.</p>
+    </div>
+
+    <div class="card-padded">
+      <%= form_with model: [ @request || GuideRequest.new ], url: guide_requests_path, class: "space-y-3" do |f| %>
+        <% if @request&.errors&.any? %>
+          <div class="rounded-xl bg-red-50 border border-red-100 p-3 text-sm text-red-700">
+            <%= @request.errors.full_messages.to_sentence %>
+          </div>
+        <% end %>
+        <%= f.text_area :query_text, rows: 3, placeholder: "ex. Cum înlocuiesc termostatul de la centrală?",
+            class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+        <%= f.submit "Trimite cererea", class: "w-full btn btn-primary py-2.5 rounded-xl font-medium cursor-pointer" %>
+      <% end %>
+    </div>
+
+    <% if @requests.any? %>
+      <div>
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 px-1 mb-2">Cererile mele</h2>
+        <ul class="card divide-y divide-slate-100">
+          <% @requests.each do |req| %>
+            <li class="p-3 text-sm">
+              <div class="flex items-start justify-between gap-3">
+                <span class="text-slate-700"><%= req.query_text %></span>
+                <% badge = { "pending" => "text-amber-600", "approved" => "text-sky-600", "published" => "text-emerald-600", "rejected" => "text-slate-400" }[req.status] %>
+                <span class="text-xs font-semibold shrink-0 <%= badge %>"><%= req.status %></span>
+              </div>
+              <% if req.published? && req.guide %>
+                <%= link_to "Vezi ghidul →", guide_path(req.guide), class: "text-xs text-amber-700 font-medium" %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</div>
