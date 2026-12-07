@@ -1,0 +1,14 @@
+<p>Salut!</p>
+
+<p>Am publicat un ghid nou pe Cum Dreg: <strong><%= @guide.title %></strong>.</p>
+
+<% if @guide.description.present? %>
+  <p style="color:#64748b;"><%= truncate(@guide.description, length: 180) %></p>
+<% end %>
+
+<a href="<%= @link %>" class="btn">Citește ghidul</a>
+
+<p style="color:#94a3b8;font-size:12px;margin-top:24px;">
+  Primești acest email pentru că ai activat notificările „Noutăți". Le poți opri oricând din
+  <a href="<%= edit_password_url %>">setările contului</a>.
+</p>

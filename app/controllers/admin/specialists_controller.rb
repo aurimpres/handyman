@@ -45,17 +45,19 @@ module Admin
 
     def approve
       @profile.approve!(current_user)
-      SpecialistMailer.approved(@profile).deliver_later
+      notify_specialist { SpecialistMailer.approved(@profile) }
       redirect_to admin_specialist_path(@profile), notice: "Specialist aprobat."
     end
 
     def reject
       @profile.update!(status: :rejected)
+      notify_specialist { SpecialistMailer.rejected(@profile) }
       redirect_to admin_specialist_path(@profile), notice: "Cerere respinsă."
     end
 
     def suspend
       @profile.update!(status: :suspended)
+      notify_specialist { SpecialistMailer.suspended(@profile) }
       redirect_to admin_specialist_path(@profile), notice: "Specialist suspendat."
     end
 
@@ -71,6 +73,11 @@ module Admin
     end
 
     private
+
+    # Deliver a specialist-activity email only if the recipient opted in.
+    def notify_specialist
+      yield.deliver_later if @profile.user.notify?("specialist")
+    end
 
     # URLs carry the slug (SpecialistProfile#to_param), so look up by slug.
     def set_profile

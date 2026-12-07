@@ -15,3 +15,8 @@ workers ENV.fetch("WEB_CONCURRENCY", 2)
 preload_app!
 
 plugin :tmp_restart
+
+# Run the Solid Queue supervisor (worker + dispatcher + scheduler) inside Puma so
+# background jobs and recurring tasks are processed without a separate worker
+# container. Enabled via SOLID_QUEUE_IN_PUMA in the compose files.
+plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
