@@ -60,6 +60,11 @@ services:
       # Obscure admin URL path (anti brute-force). Set a secret value in the
       # server .env; falls back to the in-repo default if unset.
       ADMIN_PATH: ${ADMIN_PATH:-panou-9x2k}
+      # Active Record encryption keys (encrypt the TOTP secret at rest). Generate
+      # with `bin/rails db:encryption:init` and set these in the server .env.
+      AR_ENCRYPTION_PRIMARY_KEY: ${AR_ENCRYPTION_PRIMARY_KEY}
+      AR_ENCRYPTION_DETERMINISTIC_KEY: ${AR_ENCRYPTION_DETERMINISTIC_KEY}
+      AR_ENCRYPTION_KEY_DERIVATION_SALT: ${AR_ENCRYPTION_KEY_DERIVATION_SALT}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY}
       AI_MODEL_FAST: gemini-3.5-flash-lite
       AI_MODEL_VISION: gemini-3.5-flash-lite

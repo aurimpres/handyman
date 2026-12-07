@@ -11,8 +11,12 @@ class SessionsController < ApplicationController
       password: params[:password]
     )
     if user
-      start_new_session_for user
-      redirect_to after_authentication_url, notice: "Bine ai revenit!"
+      if user.two_factor_required? && !trusted_device?(user)
+        redirect_to begin_two_factor(user)
+      else
+        start_new_session_for user
+        redirect_to after_authentication_url, notice: "Bine ai revenit!"
+      end
     else
       flash.now[:alert] = "Email sau parolă incorectă."
       render :new, status: :unprocessable_entity

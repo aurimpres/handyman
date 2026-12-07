@@ -12,6 +12,10 @@ class User < ApplicationRecord
   has_many :home_items, dependent: :destroy
   has_many :maintenance_reminders, dependent: :destroy
   has_many :guide_requests, dependent: :destroy
+  has_many :recovery_codes, dependent: :destroy
+  has_many :trusted_devices, dependent: :destroy
+
+  encrypts :otp_secret
 
   before_destroy :handle_ai_interactions_on_delete
 
@@ -92,6 +96,99 @@ class User < ApplicationRecord
 
   def clear_password_reset!
     update!(password_reset_code: nil, password_reset_expires_at: nil)
+  end
+
+  # ── Two-factor auth ────────────────────────────────────────────
+  # Admins must use TOTP (authenticator app); any user may opt into email OTP.
+  TOTP_ISSUER   = "Cum Dreg".freeze
+  OTP_VALIDITY  = 10.minutes
+  RECOVERY_CODE_COUNT = 10
+
+  def two_factor_required?
+    admin? || email_otp_enabled?
+  end
+
+  def totp_enabled?
+    totp_confirmed_at.present?
+  end
+
+  # An admin who hasn't finished authenticator setup yet (forced on next login).
+  def totp_setup_required?
+    admin? && !totp_enabled?
+  end
+
+  # Which challenge to present after a correct password.
+  def two_factor_method
+    return :totp  if totp_enabled?
+    return :email if email_otp_enabled?
+    nil
+  end
+
+  # --- TOTP ---
+  def provision_otp_secret!
+    update!(otp_secret: ROTP::Base32.random)
+  end
+
+  def otp_provisioning_uri
+    ROTP::TOTP.new(otp_secret, issuer: TOTP_ISSUER).provisioning_uri(email_address)
+  end
+
+  def verify_totp(code)
+    return false if otp_secret.blank? || code.blank?
+    ROTP::TOTP.new(otp_secret, issuer: TOTP_ISSUER)
+              .verify(code.to_s.strip, drift_behind: 30, drift_ahead: 30).present?
+  end
+
+  def confirm_totp!(code)
+    return false unless verify_totp(code)
+    update!(totp_confirmed_at: Time.current)
+    true
+  end
+
+  def disable_totp!
+    recovery_codes.delete_all
+    update!(otp_secret: nil, totp_confirmed_at: nil)
+  end
+
+  # --- Email OTP ---
+  def generate_login_otp!
+    code = format("%06d", SecureRandom.random_number(1_000_000))
+    update!(login_otp_digest: self.class.otp_digest(code), login_otp_sent_at: Time.current)
+    code
+  end
+
+  def verify_login_otp(code)
+    return false if login_otp_digest.blank? || login_otp_sent_at.blank? || code.blank?
+    return false if login_otp_sent_at < OTP_VALIDITY.ago
+    ActiveSupport::SecurityUtils.secure_compare(login_otp_digest, self.class.otp_digest(code.to_s.strip))
+  end
+
+  def clear_login_otp!
+    update!(login_otp_digest: nil, login_otp_sent_at: nil)
+  end
+
+  # --- Recovery codes ---
+  # Returns the plaintext codes (shown once); only digests are stored.
+  def regenerate_recovery_codes!
+    recovery_codes.delete_all
+    plain = Array.new(RECOVERY_CODE_COUNT) { SecureRandom.alphanumeric(10).downcase }
+    plain.each { |code| recovery_codes.create!(code_digest: self.class.otp_digest(code)) }
+    plain
+  end
+
+  def consume_recovery_code(code)
+    return false if code.blank?
+    target = self.class.otp_digest(code.to_s.strip.downcase)
+    rc = recovery_codes.active.find do |r|
+      ActiveSupport::SecurityUtils.secure_compare(r.code_digest, target)
+    end
+    return false unless rc
+    rc.update!(consumed_at: Time.current)
+    true
+  end
+
+  def self.otp_digest(value)
+    OpenSSL::Digest::SHA256.hexdigest(value.to_s)
   end
 
   private

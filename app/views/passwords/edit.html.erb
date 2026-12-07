@@ -73,6 +73,32 @@
     </div>
 
     <div class="card-padded">
+      <h2 class="text-sm font-bold text-slate-700 mb-1">Securitate — verificare în doi pași</h2>
+      <% if current_user.admin? %>
+        <p class="text-sm text-slate-500 mb-3">
+          Contul tău de administrator folosește o aplicație de autentificare (obligatoriu).
+          <% if current_user.totp_enabled? %>Autentificator <span class="text-emerald-600 font-medium">activ</span>.<% end %>
+        </p>
+        <% if current_user.totp_enabled? %>
+          <%= button_to "Regenerează codurile de recuperare", recovery_codes_two_factor_settings_path,
+              class: "btn btn-outline text-sm px-4" %>
+        <% end %>
+      <% else %>
+        <p class="text-sm text-slate-500 mb-3">
+          Primești un cod de 6 cifre pe email la autentificare, pe lângă parolă.
+          <%= current_user.email_otp_enabled? ? "Este activă." : "Momentan dezactivată." %>
+        </p>
+        <% if current_user.email_otp_enabled? %>
+          <%= button_to "Dezactivează", two_factor_settings_path, method: :patch,
+              params: { email_otp_enabled: "0" }, class: "btn btn-outline text-sm px-4" %>
+        <% else %>
+          <%= button_to "Activează verificarea pe email", two_factor_settings_path, method: :patch,
+              params: { email_otp_enabled: "1" }, class: "btn btn-primary text-sm px-4" %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="card-padded">
       <h2 class="text-sm font-bold text-slate-700 mb-2">Consimțământ AI</h2>
       <% if current_user.ai_consented? %>
         <p class="text-sm text-slate-500 mb-3">

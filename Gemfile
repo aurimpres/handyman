@@ -32,6 +32,8 @@ gem "image_processing", ">= 2.0.1"
 
 # Auth
 gem "bcrypt", "~> 3.1"
+gem "rotp"     # TOTP two-factor codes
+gem "rqrcode"  # QR code for authenticator-app setup
 
 # Payments
 gem "stripe", "~> 13.0"

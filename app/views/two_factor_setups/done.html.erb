@@ -1,0 +1,16 @@
+<% content_for :title, "Coduri de recuperare" %>
+<% content_for :no_bottom_nav, true %>
+
+<div class="page px-4">
+  <div class="max-w-sm mx-auto pt-8 pb-10 space-y-5">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-2">✓ Autentificator activat</h1>
+      <p class="text-sm text-slate-500">Salvează codurile de recuperare de mai jos înainte de a continua.</p>
+    </div>
+
+    <%= render "shared/recovery_codes", codes: @recovery_codes %>
+
+    <%= link_to "Am salvat codurile — continuă", admin_root_path,
+        class: "btn btn-primary btn-full py-3 rounded-xl font-medium" %>
+  </div>
+</div>

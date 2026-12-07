@@ -11,6 +11,16 @@ Rails.application.routes.draw do
   resource :registration, only: %i[new create]
   resource :password, only: %i[edit update]
 
+  # Two-factor auth: the post-password challenge, admin TOTP setup, and the
+  # account-settings toggles. Challenge/setup run in the pending (pre-session) state.
+  resource :two_factor_challenge, only: %i[show create], path: "verificare-doi-pasi" do
+    post :resend
+  end
+  resource :two_factor_setup, only: %i[show create], path: "configurare-doi-pasi"
+  resource :two_factor_settings, only: %i[update] do
+    post :recovery_codes
+  end
+
   # Email verification
   resource :email_verification, only: %i[show update] do
     get  :verify_by_token, on: :collection
@@ -97,7 +107,9 @@ Rails.application.routes.draw do
   # Route helpers (admin_*_path) and the Admin:: controllers are unchanged.
   namespace :admin, path: ENV.fetch("ADMIN_PATH", "panou-9x2k") do
     root "dashboard#index"
-    resources :users, only: %i[index edit update destroy]
+    resources :users, only: %i[index edit update destroy] do
+      patch :reset_two_factor, on: :member
+    end
     resources :guides, only: %i[index edit update destroy], param: :slug
     resources :ai_interactions, only: %i[index destroy] do
       patch :toggle_hidden, on: :member
