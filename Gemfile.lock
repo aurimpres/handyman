@@ -163,6 +163,8 @@ GEM
       net-smtp
     marcel (1.2.1)
     matrix (0.4.3)
+    mini_magick (5.4.1)
+      logger
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     minitest (6.1.0)
@@ -425,6 +427,7 @@ DEPENDENCIES
   dotenv-rails
   image_processing (>= 2.0.1)
   importmap-rails
+  mini_magick (~> 5.0)
   neighbor
   pg (~> 1.1)
   propshaft
