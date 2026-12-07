@@ -36,6 +36,12 @@ class SpecialistProfileTest < ActiveSupport::TestCase
     assert SpecialistProfile.new(user: @user, display_name: "X", website: "https://ok.ro", category: "electric").valid?
   end
 
+  test "credential_type must be a known value (or blank)" do
+    assert_not SpecialistProfile.new(user: @user, display_name: "X", credential_type: "BOGUS").valid?
+    assert SpecialistProfile.new(user: @user, display_name: "X", credential_type: "ANRE").valid?
+    assert SpecialistProfile.new(user: @user, display_name: "X", credential_type: "").valid?
+  end
+
   test "one profile per user" do
     SpecialistProfile.create!(user: @user, display_name: "One")
     assert_not SpecialistProfile.new(user: @user, display_name: "Two").valid?

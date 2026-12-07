@@ -23,12 +23,16 @@ class SpecialistProfile < ApplicationRecord
   # Optional specialization, aligned with Guide categories.
   CATEGORIES = Guide.categories.keys.freeze
 
+  # Declared authorization type (trust signal shown once approved).
+  CREDENTIAL_TYPES = %w[PFA SRL ANRE ISCIR Altele].freeze
+
   before_validation :set_slug, on: :create
 
   validates :user_id, uniqueness: true
   validates :display_name, presence: true, length: { maximum: 120 }
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9-]+\z/ }
   validates :category, inclusion: { in: CATEGORIES }, allow_blank: true
+  validates :credential_type, inclusion: { in: CREDENTIAL_TYPES }, allow_blank: true
   validates :website, format: { with: %r{\Ahttps?://.+\z}i }, allow_blank: true
   validates :description, length: { maximum: 2000 }
 

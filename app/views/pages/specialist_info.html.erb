@@ -6,11 +6,36 @@
 <div class="page px-4">
   <div class="max-w-lg mx-auto pt-6 pb-10 space-y-5">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900 mb-2">Devino specialist verificat</h1>
+      <h1 class="text-2xl font-bold text-slate-900 mb-2">Primești clienți din zona ta, cu profil verificat</h1>
       <p class="text-sm text-slate-500 leading-relaxed">
-        Ești electrician, instalator sau meseriaș autorizat? Îți facem un profil public pe Cum Dreg,
-        iar vizitatorii te pot găsi și suna direct de pe ghidurile pe care le-ai revizuit.
+        Ești electrician, instalator sau meseriaș autorizat? Îți facem un profil public pe Cum Dreg.
+        Oamenii care caută reparații te găsesc și te sună <strong>direct</strong> — fără comision din manoperă.
       </p>
+    </div>
+
+    <%# ── 3 beneficii cheie ── %>
+    <div class="card-padded space-y-3">
+      <div class="flex gap-3">
+        <span class="text-xl shrink-0">✅</span>
+        <div>
+          <p class="text-sm font-bold text-slate-700">Profil verificat</p>
+          <p class="text-xs text-slate-500">După validarea autorizației (PFA/SRL/ANRE/ISCIR) apari cu insigna de specialist verificat.</p>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <span class="text-xl shrink-0">🔧</span>
+        <div>
+          <p class="text-sm font-bold text-slate-700">Apari pe ghidurile potrivite</p>
+          <p class="text-xs text-slate-500">Confirmi un ghid din meseria ta și apari pe el cu butonul „Cheamă un specialist acum".</p>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <span class="text-xl shrink-0">📞</span>
+        <div>
+          <p class="text-sm font-bold text-slate-700">Clienți care te sună direct</p>
+          <p class="text-xs text-slate-500">Îți alegi zona de acoperire. Banii pe lucrare sunt 100% ai tăi, fără comision.</p>
+        </div>
+      </div>
     </div>
 
     <div class="card-padded">
@@ -34,10 +59,10 @@
     <div class="card-padded text-center">
       <p class="text-sm text-slate-600 mb-3">Vrei să începi?</p>
       <% if !authenticated? %>
-        <%= link_to "Creează-ți un cont", new_registration_path, class: "btn btn-primary btn-full text-sm" %>
-        <p class="text-xs text-slate-400 mt-3">Apoi completezi cererea direct din cont.</p>
+        <%= link_to "Înscrie-te gratuit ca specialist", new_registration_path, class: "btn btn-primary btn-full text-sm" %>
+        <p class="text-xs text-slate-400 mt-3">Îți faci un cont, apoi completezi cererea direct din aplicație.</p>
       <% elsif current_user.specialist_profile.nil? %>
-        <%= link_to "Completează cererea", new_specialist_application_path, class: "btn btn-primary btn-full text-sm" %>
+        <%= link_to "Înscrie-te gratuit ca specialist", new_specialist_application_path, class: "btn btn-primary btn-full text-sm" %>
       <% elsif current_user.specialist_profile.pending? %>
         <p class="text-sm text-slate-500 mb-3">Cererea ta este în curs de verificare.</p>
         <%= link_to "Vezi statusul cererii", specialist_application_path, class: "btn btn-outline btn-full text-sm" %>

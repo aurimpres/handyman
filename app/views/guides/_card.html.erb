@@ -1,7 +1,12 @@
 <%= link_to guide_path(guide), class: "guide-card" do %>
   <div class="guide-card__body">
     <div class="flex items-center justify-between gap-2 mb-3">
-      <span class="cat-pill cat-pill--<%= guide.category %>"><%= guide.category %></span>
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="cat-pill cat-pill--<%= guide.category %>"><%= guide.category %></span>
+        <% if guide.category == "electric" %>
+          <span class="inline-flex items-center gap-0.5 text-[11px] font-bold text-red-600 whitespace-nowrap" title="Risc de electrocutare — oprește curentul înainte">⚠ risc</span>
+        <% end %>
+      </div>
       <%= helpful_badge(guide) %>
     </div>
 
