@@ -22,7 +22,7 @@
         </li>
         <li class="flex gap-3">
           <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">2</span>
-          <span>Ne trimiți datele tale (nume/firmă, telefon, zonă) și documentele de autorizare (ex. ANRE), iar echipa Cum Dreg îți verifică și activează profilul.</span>
+          <span>Completezi cererea direct în aplicație (nume/firmă, telefon, zonă) și încarci documentele de autorizare (ex. ANRE). Echipa Cum Dreg le verifică și îți activează profilul.</span>
         </li>
         <li class="flex gap-3">
           <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">3</span>
@@ -33,11 +33,19 @@
 
     <div class="card-padded text-center">
       <p class="text-sm text-slate-600 mb-3">Vrei să începi?</p>
-      <% if authenticated? %>
-        <p class="text-sm text-slate-500">Scrie-ne la <a href="mailto:contact@cumdreg.ro" class="text-amber-700 underline font-medium">contact@cumdreg.ro</a> cu datele și autorizația ta, de pe adresa contului tău.</p>
-      <% else %>
+      <% if !authenticated? %>
         <%= link_to "Creează-ți un cont", new_registration_path, class: "btn btn-primary btn-full text-sm" %>
-        <p class="text-xs text-slate-400 mt-3">Apoi scrie-ne la contact@cumdreg.ro cu datele și autorizația ta.</p>
+        <p class="text-xs text-slate-400 mt-3">Apoi completezi cererea direct din cont.</p>
+      <% elsif current_user.specialist_profile.nil? %>
+        <%= link_to "Completează cererea", new_specialist_application_path, class: "btn btn-primary btn-full text-sm" %>
+      <% elsif current_user.specialist_profile.pending? %>
+        <p class="text-sm text-slate-500 mb-3">Cererea ta este în curs de verificare.</p>
+        <%= link_to "Vezi statusul cererii", specialist_application_path, class: "btn btn-outline btn-full text-sm" %>
+      <% elsif current_user.specialist_profile.approved? %>
+        <p class="text-sm text-slate-500 mb-3">Profilul tău este deja activ.</p>
+        <%= link_to "Vezi profilul meu", specialist_application_path, class: "btn btn-outline btn-full text-sm" %>
+      <% else %>
+        <%= link_to "Vezi statusul cererii", specialist_application_path, class: "btn btn-outline btn-full text-sm" %>
       <% end %>
     </div>
   </div>

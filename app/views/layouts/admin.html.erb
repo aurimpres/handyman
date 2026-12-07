@@ -18,7 +18,7 @@
 
   <body class="bg-slate-100 min-h-screen">
     <nav class="bg-slate-900 text-white">
-      <div class="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4 text-sm">
+      <div class="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4 text-sm overflow-x-auto whitespace-nowrap [&>a]:shrink-0">
         <%= link_to "⚙ Admin", admin_root_path, class: "font-bold" %>
         <%= link_to "Utilizatori", admin_users_path, class: "text-white/70 hover:text-white" %>
         <%= link_to "Ghiduri", admin_guides_path, class: "text-white/70 hover:text-white" %>

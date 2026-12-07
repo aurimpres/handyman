@@ -1,0 +1,62 @@
+<% content_for :title, "Profilul meu de specialist" %>
+<% content_for :nav_title, "Profilul meu de specialist" %>
+
+<%
+  status_badge = {
+    "pending"   => [ "În așteptare", "bg-amber-100 text-amber-700" ],
+    "approved"  => [ "Aprobat", "bg-emerald-100 text-emerald-700" ],
+    "rejected"  => [ "Respins", "bg-slate-200 text-slate-600" ],
+    "suspended" => [ "Suspendat", "bg-red-100 text-red-700" ]
+  }[@profile.status]
+%>
+
+<div class="page px-4">
+  <div class="max-w-lg mx-auto pt-6 pb-10 space-y-5">
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold text-slate-900"><%= @profile.display_name %></h1>
+      <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full <%= status_badge[1] %>">
+        <%= status_badge[0] %>
+      </span>
+    </div>
+
+    <div class="card-padded">
+      <% if @profile.pending? %>
+        <p class="text-sm text-slate-600">
+          Cererea ta este în curs de verificare. Te anunțăm pe email imediat ce profilul este aprobat.
+        </p>
+      <% elsif @profile.approved? %>
+        <p class="text-sm text-slate-600 mb-3">
+          Profilul tău este public. Îl pot găsi și contacta vizitatorii aplicației.
+        </p>
+        <%= link_to "Vezi profilul public →", specialist_path(@profile),
+            class: "text-sm font-semibold text-amber-700 hover:text-amber-800" %>
+      <% elsif @profile.rejected? %>
+        <p class="text-sm text-slate-600">
+          Cererea nu a putut fi aprobată deocamdată. Scrie-ne la
+          <a href="mailto:contact@cumdreg.ro" class="text-amber-700 underline">contact@cumdreg.ro</a>
+          pentru detalii.
+        </p>
+      <% else %>
+        <p class="text-sm text-slate-600">
+          Profilul tău este suspendat. Scrie-ne la
+          <a href="mailto:contact@cumdreg.ro" class="text-amber-700 underline">contact@cumdreg.ro</a>.
+        </p>
+      <% end %>
+    </div>
+
+    <div class="card-padded space-y-2 text-sm text-slate-600">
+      <% if @profile.category.present? %>
+        <p><span class="text-slate-400">Specializare:</span> <%= @profile.category %></p>
+      <% end %>
+      <% if @profile.phone.present? %>
+        <p><span class="text-slate-400">Telefon:</span> <%= @profile.phone %></p>
+      <% end %>
+      <% if @profile.address.present? %>
+        <p><span class="text-slate-400">Zonă:</span> <%= @profile.address %></p>
+      <% end %>
+    </div>
+
+    <%= link_to "Editează datele", edit_specialist_application_path,
+        class: "btn btn-outline btn-full text-sm" %>
+  </div>
+</div>
