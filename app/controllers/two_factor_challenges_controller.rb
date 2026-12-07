@@ -4,8 +4,13 @@ class TwoFactorChallengesController < ApplicationController
   before_action :set_pending_user
 
   rate_limit to: 5, within: 1.minute, only: :create,
-             by: -> { session.dig(:pending_2fa, "uid") },
+             by: -> { session.dig(:pending_2fa, "uid") || request.remote_ip },
              with: -> { redirect_to two_factor_challenge_path, alert: "Prea multe încercări. Așteaptă un minut." }
+
+  # Cap resends so a valid-password actor can't mail-bomb the account's inbox.
+  rate_limit to: 3, within: 5.minutes, only: :resend,
+             by: -> { session.dig(:pending_2fa, "uid") || request.remote_ip },
+             with: -> { redirect_to two_factor_challenge_path, alert: "Ai cerut prea multe coduri. Încearcă din nou în câteva minute." }
 
   def show
     @method = @user.two_factor_method

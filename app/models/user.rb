@@ -135,8 +135,18 @@ class User < ApplicationRecord
 
   def verify_totp(code)
     return false if otp_secret.blank? || code.blank?
-    ROTP::TOTP.new(otp_secret, issuer: TOTP_ISSUER)
-              .verify(code.to_s.strip, drift_behind: 30, drift_ahead: 30).present?
+
+    # `after:` rejects any code whose time-step was already consumed, so a single
+    # code can't be replayed within its ~90s window. `verify` returns the matched
+    # step's Unix time, which we persist as the new high-water mark.
+    matched_at = ROTP::TOTP.new(otp_secret, issuer: TOTP_ISSUER).verify(
+      code.to_s.strip, drift_behind: 30, drift_ahead: 30,
+      after: (Time.at(last_totp_at) if last_totp_at)
+    )
+    return false unless matched_at
+
+    update_column(:last_totp_at, matched_at)
+    true
   end
 
   def confirm_totp!(code)

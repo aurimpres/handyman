@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -497,16 +497,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000003) do
     t.datetime "password_reset_expires_at"
     t.datetime "ai_consent_at"
     t.boolean "admin", default: false, null: false
-    t.boolean "notify_maintenance", default: true, null: false
-    t.boolean "notify_guide_requests", default: true, null: false
-    t.boolean "notify_specialist", default: true, null: false
-    t.boolean "notify_admin", default: true, null: false
-    t.boolean "notify_updates", default: true, null: false
     t.string "otp_secret"
     t.datetime "totp_confirmed_at"
     t.boolean "email_otp_enabled", default: false, null: false
     t.string "login_otp_digest"
     t.datetime "login_otp_sent_at"
+    t.bigint "last_totp_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["email_verification_token"], name: "index_users_on_email_verification_token", unique: true
     t.index ["password_reset_token"], name: "index_users_on_password_reset_token", unique: true

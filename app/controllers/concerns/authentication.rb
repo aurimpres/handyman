@@ -59,7 +59,21 @@ module Authentication
     session.delete(:return_to_after_authenticating) || root_url
   end
 
+  # Non-auth guest continuity carried across the session rotation at login:
+  # the return target, the browser's session token, owned anonymous repair
+  # sessions, and the free-analysis counter. None of these grant privileges.
+  PRESERVED_SESSION_KEYS = %w[
+    return_to_after_authenticating token repair_session_tokens
+    free_analyses_used save_repair_session_id
+  ].freeze
+
   def start_new_session_for(user)
+    # Rotate the session on privilege elevation (guest/pending → authenticated)
+    # to defeat session fixation, keeping only non-auth continuity data.
+    preserved = session.to_hash.slice(*PRESERVED_SESSION_KEYS)
+    reset_session
+    preserved.each { |k, v| session[k] = v }
+
     user.auth_sessions.create!(
       user_agent: request.user_agent,
       ip_address: request.remote_ip

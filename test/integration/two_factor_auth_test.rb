@@ -73,6 +73,14 @@ class TwoFactorAuthTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "a TOTP code cannot be replayed" do
+    user = User.create!(email_address: "replay@ex.com", password: "password123")
+    user.provision_otp_secret!
+    code = ROTP::TOTP.new(user.otp_secret).now
+    assert user.verify_totp(code), "first use accepted"
+    assert_not user.verify_totp(code), "same code rejected on reuse"
+  end
+
   # ── Trusted device ──
   test "remember-this-device skips the challenge next login" do
     user = User.create!(email_address: "trust@ex.com", password: "password123", email_otp_enabled: true)
