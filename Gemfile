@@ -24,8 +24,12 @@ gem "solid_cable"
 # AI
 gem "ruby_llm", ">= 1.7"
 
-# Active Storage image resizing (>= 2.0.1 fixes GHSA-v99p-m5vm-fqqc)
+# Active Storage image resizing (>= 2.0.1 fixes GHSA-v99p-m5vm-fqqc).
+# mini_magick is required explicitly: image_processing 2.x no longer pulls it in,
+# and we use the :mini_magick variant processor (ImageMagick) — without it every
+# variant 500s with a LoadError.
 gem "image_processing", ">= 2.0.1"
+gem "mini_magick", "~> 5.0"
 
 # Deploy (optional – uncomment if switching to Docker/Kamal later)
 # gem "kamal", require: false
