@@ -7,6 +7,20 @@ Aplicație web Rails 8 care ghidează utilizatorii pas cu pas prin reparații ca
 
 ---
 
+## Funcționalități
+
+- **Ghiduri pas cu pas** pentru reparații casnice, cu band de categorie și feedback („👍 util").
+- **Căutare AI** din text sau poză (Google Gemini) + **sesiuni de reparație** interactive cu safety-gates.
+- **Cartea tehnică a casei** („Casa mea") — inventar + memento-uri de mentenanță pe email.
+- **Cere un ghid** — utilizatorii cer ghiduri; adminul le generează cu AI și îi notifică.
+- **Specialiști**: director public + **auto-aplicare** („Devino specialist") cu documente de verificare; adminul aprobă/respinge/suspendă.
+- **Notificări pe email** cu preferințe per-categorie (mentenanță, cereri de ghid, activitate specialist/admin, noutăți) + **broadcast de noutăți** din panoul admin.
+- **Autentificare în doi pași**: **TOTP obligatoriu pentru admini** (aplicație de autentificare + coduri de recuperare), **OTP pe email opțional** pentru utilizatori, „remember this device" 30 de zile.
+- **Panou admin** gestionat, ascuns în spatele unei căi obscure configurabile (`ADMIN_PATH`).
+- **Banner „în construcție"** la nivel de site, activabil din env (`SITE_NOTICE`).
+
+---
+
 ## Stack
 
 | Layer | Tehnologie |
@@ -15,7 +29,7 @@ Aplicație web Rails 8 care ghidează utilizatorii pas cu pas prin reparații ca
 | Assets | Propshaft + importmap (fără Node build) |
 | CSS | Tailwind CSS v4 via `tailwindcss-rails` |
 | Bază de date | PostgreSQL 17 cu extensia pgvector |
-| Jobs / Cache | Solid Queue / Solid Cache (pe DB-ul principal) |
+| Jobs / Cache | Solid Queue / Solid Cache (pe DB-ul principal) — worker rulat în Puma (`SOLID_QUEUE_IN_PUMA`) |
 | Fișiere | Active Storage (local disk) |
 | AI | `ruby_llm` ≥ 2.x cu Google Gemini (AI Studio) |
 | Container | Docker + GitHub Container Registry (ghcr.io) |
@@ -134,6 +148,21 @@ PROD_SMTP_DOMAIN=cumdreg.ro
 
 Staging folosește `SMTP_ADDRESS=mailcatcher` / `SMTP_PORT=1025` (vezi `docker-compose.prod.yml`).
 
+### Variabile de mediu (ops / producție)
+
+Pe lângă cele AI și SMTP, serverul folosește (toate trecute prin `docker-compose.prod.yml` din `.env`):
+
+| Variabilă | Implicit | Descriere |
+|---|---|---|
+| `SOLID_QUEUE_IN_PUMA` | `true` (prod) | Rulează supervizorul Solid Queue în Puma. **Obligatoriu** — altfel joburile `deliver_later` și taskurile recurente (memento-uri, curățenie) nu se procesează. |
+| `ADMIN_PATH` | `panou-9x2k` | Calea publică a panoului admin (anti brute-force). Setează o valoare secretă în `.env` pe server; helperele de rută rămân `admin_*_path`. |
+| `AR_ENCRYPTION_PRIMARY_KEY` | — | Chei Active Record encryption care **criptează secretul TOTP** la rest. |
+| `AR_ENCRYPTION_DETERMINISTIC_KEY` | — | ↳ Generează toate trei cu `bin/rails db:encryption:init`. |
+| `AR_ENCRYPTION_KEY_DERIVATION_SALT` | — | ↳ **Obligatorii pentru 2FA** în producție (dev/test au fallback-uri). |
+| `SITE_NOTICE` | *(gol)* | Mesaj pentru bannerul „în construcție" afișat pe tot site-ul. Gol = dezactivat. |
+
+> **2FA la deploy:** după activare, **primul login de admin forțează înrolarea TOTP** (scanezi un QR, primești coduri de recuperare). Asigură-te că `AR_ENCRYPTION_*` sunt setate *înainte* de deploy, altfel secretul TOTP nu poate fi criptat/decriptat.
+
 ### Compose: dev vs prod
 
 - **`docker-compose.yml`** = dev (`build: .` + mount `.:/rails` + `localhost:3002`).
@@ -235,7 +264,8 @@ docker/
   setup.sh                   # instalare inițială pe server
   update.sh                  # update (pull + restart)
 .github/workflows/
-  docker-publish.yml         # CI: build + push ghcr.io pe master
+  docker-publish.yml         # CI: build + push ghcr.io la tag-uri v*
+  security.yml               # CI: Brakeman + bundler-audit (pe PR + master)
 ```
 
 ---
