@@ -12,6 +12,10 @@ class MaintenanceReminderJob < ApplicationJob
 
     MaintenanceReminder.notifiable.includes(:user, :home_item, :guide)
                        .group_by(&:user).each do |user, reminders|
+      # Opted-out users are skipped entirely (not marked notified), so re-enabling
+      # the preference lets a still-due reminder reach them next run.
+      next unless user.notify?("maintenance")
+
       MaintenanceMailer.due(user, reminders).deliver_now
       MaintenanceReminder.where(id: reminders.map(&:id)).update_all(last_notified_on: Date.current)
     end

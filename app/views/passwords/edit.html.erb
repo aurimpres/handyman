@@ -73,6 +73,40 @@
     </div>
 
     <div class="card-padded">
+      <h2 class="text-sm font-bold text-slate-700 mb-1">Notificări pe email</h2>
+      <p class="text-xs text-slate-400 mb-3">Alege ce emailuri vrei să primești de la Cum Dreg.</p>
+      <%= form_with model: current_user, url: notification_settings_path, method: :patch do |f| %>
+        <div class="space-y-3">
+          <label class="flex items-center gap-3 text-sm text-slate-700">
+            <%= f.check_box :notify_maintenance, class: "rounded border-slate-300" %>
+            🏠 Mentenanță casă <span class="text-slate-400">(lucrări scadente)</span>
+          </label>
+          <label class="flex items-center gap-3 text-sm text-slate-700">
+            <%= f.check_box :notify_guide_requests, class: "rounded border-slate-300" %>
+            📝 Cereri de ghiduri <span class="text-slate-400">(ghidul cerut e gata)</span>
+          </label>
+          <label class="flex items-center gap-3 text-sm text-slate-700">
+            <%= f.check_box :notify_updates, class: "rounded border-slate-300" %>
+            📣 Noutăți <span class="text-slate-400">(ghiduri și funcții noi)</span>
+          </label>
+          <% if current_user.specialist_profile.present? %>
+            <label class="flex items-center gap-3 text-sm text-slate-700">
+              <%= f.check_box :notify_specialist, class: "rounded border-slate-300" %>
+              🔧 Activitate specialist <span class="text-slate-400">(status profil)</span>
+            </label>
+          <% end %>
+          <% if current_user.admin? %>
+            <label class="flex items-center gap-3 text-sm text-slate-700">
+              <%= f.check_box :notify_admin, class: "rounded border-slate-300" %>
+              ⚙️ Activitate administrativă <span class="text-slate-400">(cereri noi)</span>
+            </label>
+          <% end %>
+          <%= f.submit "Salvează preferințele", class: "w-full btn bg-slate-900 text-white hover:bg-slate-800 py-2.5 rounded-xl font-medium cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="card-padded">
       <h2 class="text-sm font-bold text-slate-700 mb-2">Consimțământ AI</h2>
       <% if current_user.ai_consented? %>
         <p class="text-sm text-slate-500 mb-3">

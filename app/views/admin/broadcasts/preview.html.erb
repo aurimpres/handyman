@@ -1,0 +1,28 @@
+<% content_for :title, "Confirmă anunțul" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-1">Confirmă anunțul</h1>
+<p class="text-sm text-slate-500 mb-4">
+  Verifică mesajul. La confirmare, va fi trimis pe email către
+  <strong><%= @recipient_count %></strong> utilizatori. Această acțiune nu poate fi anulată.
+</p>
+
+<div class="bg-white rounded-xl border border-slate-200 p-4 max-w-xl mb-4">
+  <p class="text-xs uppercase tracking-wide text-slate-400 mb-1">Subiect</p>
+  <p class="text-sm font-semibold text-slate-800 mb-4"><%= @subject %></p>
+
+  <p class="text-xs uppercase tracking-wide text-slate-400 mb-1">Mesaj</p>
+  <div class="text-sm text-slate-700 leading-relaxed"><%= simple_format(@body) %></div>
+</div>
+
+<div class="flex flex-col sm:flex-row sm:items-center gap-3 max-w-xl">
+  <%= form_with url: deliver_admin_broadcast_path, method: :post, class: "w-full sm:w-auto" do %>
+    <%= hidden_field_tag :subject, @subject %>
+    <%= hidden_field_tag :body, @body %>
+    <%= submit_tag "Confirmă și trimite către #{@recipient_count} utilizatori",
+        class: "w-full btn bg-slate-900 text-white hover:bg-slate-800 px-5 py-2.5 rounded-xl font-medium cursor-pointer",
+        data: { turbo_confirm: "Trimiți definitiv acest anunț către #{@recipient_count} utilizatori?" } %>
+  <% end %>
+
+  <%= link_to "← Modifică", admin_broadcast_path(subject: @subject, body: @body),
+      class: "btn btn-ghost text-slate-600 px-4 py-2.5 text-center" %>
+</div>

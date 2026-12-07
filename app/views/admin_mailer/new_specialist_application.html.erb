@@ -1,0 +1,10 @@
+<p>O cerere nouă de specialist a fost trimisă.</p>
+
+<ul>
+  <li><strong>Nume:</strong> <%= @profile.display_name %></li>
+  <li><strong>Email cont:</strong> <%= @profile.user.email_address %></li>
+  <% if @profile.category.present? %><li><strong>Specializare:</strong> <%= @profile.category %></li><% end %>
+  <% if @profile.phone.present? %><li><strong>Telefon:</strong> <%= @profile.phone %></li><% end %>
+</ul>
+
+<a href="<%= @link %>" class="btn">Verifică cererea în admin</a>

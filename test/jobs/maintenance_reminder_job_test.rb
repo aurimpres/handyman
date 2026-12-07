@@ -20,6 +20,15 @@ class MaintenanceReminderJobTest < ActiveSupport::TestCase
     assert_equal 1, ActionMailer::Base.deliveries.size
   end
 
+  test "skips users who opted out of maintenance notifications" do
+    @user.update!(notify_maintenance: false)
+    @reminder.update!(next_due_on: Date.current - 1, last_notified_on: nil)
+
+    MaintenanceReminderJob.perform_now
+    assert_equal 0, ActionMailer::Base.deliveries.size
+    assert_nil @reminder.reload.last_notified_on, "opted-out users are not marked notified"
+  end
+
   test "does not email reminders that are not yet due" do
     @reminder.update!(next_due_on: Date.current + 10, last_notified_on: nil)
     MaintenanceReminderJob.perform_now

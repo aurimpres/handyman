@@ -20,6 +20,7 @@ class SpecialistApplicationsController < ApplicationController
     @profile = current_user.build_specialist_profile(application_params)
     @profile.status = :pending
     if @profile.save
+      notify_admins_of_new_application
       redirect_to specialist_application_path,
                   notice: "Cererea ta a fost trimisă. Îți verificăm datele și revenim."
     else
@@ -41,6 +42,12 @@ class SpecialistApplicationsController < ApplicationController
   end
 
   private
+
+  def notify_admins_of_new_application
+    User.notifiable_admins.find_each do |admin|
+      AdminMailer.new_specialist_application(@profile, admin).deliver_later
+    end
+  end
 
   def set_profile
     @profile = current_user.specialist_profile

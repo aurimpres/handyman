@@ -1,0 +1,31 @@
+<% content_for :title, "Noutăți" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-4">Trimite o noutate</h1>
+
+<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600 leading-relaxed mb-4">
+  Mesajul ajunge pe email la toți utilizatorii care au activat notificările „Noutăți"
+  (<strong><%= @recipient_count %></strong> în acest moment). Ghidurile noi generate din cereri
+  sunt anunțate automat — folosește asta pentru funcții noi sau anunțuri. Vei vedea o
+  pagină de confirmare înainte de trimiterea efectivă.
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 p-4 max-w-xl">
+  <%# turbo:false — the preview step renders a 200 HTML page; Turbo only auto-renders
+      redirects on success, so this must be a normal full-page navigation. %>
+  <%= form_with url: preview_admin_broadcast_path, method: :post, data: { turbo: false } do %>
+    <div class="space-y-3">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Subiect</label>
+        <%= text_field_tag :subject, params[:subject], maxlength: Admin::BroadcastsController::MAX_SUBJECT,
+            class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Mesaj</label>
+        <%= text_area_tag :body, params[:body], rows: 8, maxlength: Admin::BroadcastsController::MAX_BODY,
+            class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+      </div>
+      <%= submit_tag "Continuă →",
+          class: "w-full btn bg-slate-900 text-white hover:bg-slate-800 py-2.5 rounded-xl font-medium cursor-pointer" %>
+    </div>
+  <% end %>
+</div>
