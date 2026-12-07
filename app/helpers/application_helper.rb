@@ -1,4 +1,10 @@
 module ApplicationHelper
+  # Site-wide notice shown when the SITE_NOTICE env var is set (its value is the
+  # message). Blank/unset = nothing. The site stays fully usable either way.
+  def site_notice
+    ENV["SITE_NOTICE"].presence
+  end
+
   def btn_style(color)
     "background:#{color};color:#fff;border:0;padding:3px 7px;border-radius:4px;cursor:pointer;font-size:10px;font-family:monospace;"
   end

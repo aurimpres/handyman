@@ -62,6 +62,7 @@ Rails.application.routes.draw do
   post "search",   to: "searches#create"
 
   resource :ai_consent, only: %i[create destroy]
+  resource :notification_settings, only: %i[update]
 
   # Legal & help pages
   get "confidentialitate", to: "pages#privacy",  as: :privacy
@@ -132,6 +133,10 @@ Rails.application.routes.draw do
       end
     end
     resource :settings, only: %i[show update]
+    resource :broadcast, only: %i[show] do
+      post :preview
+      post :deliver
+    end
   end
 
   resources :guides, only: %i[index show], param: :slug do

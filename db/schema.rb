@@ -497,6 +497,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000004) do
     t.datetime "password_reset_expires_at"
     t.datetime "ai_consent_at"
     t.boolean "admin", default: false, null: false
+    t.boolean "notify_maintenance", default: true, null: false
+    t.boolean "notify_guide_requests", default: true, null: false
+    t.boolean "notify_specialist", default: true, null: false
+    t.boolean "notify_admin", default: true, null: false
+    t.boolean "notify_updates", default: true, null: false
     t.string "otp_secret"
     t.datetime "totp_confirmed_at"
     t.boolean "email_otp_enabled", default: false, null: false

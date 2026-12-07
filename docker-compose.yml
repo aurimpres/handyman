@@ -40,10 +40,12 @@ services:
       - "3002:3000"
     environment:
       RAILS_ENV: ${RAILS_ENV:-production}
+      SOLID_QUEUE_IN_PUMA: "true"
       DB_HOST: db
       DB_PORT: "5432"
       DB_USERNAME: handyman
       DB_PASSWORD: handyman_local
+      SITE_NOTICE: ${SITE_NOTICE:-}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY}
       AI_MODEL_FAST: gemini-3.5-flash-lite
       AI_MODEL_VISION: gemini-3.5-flash-lite

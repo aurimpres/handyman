@@ -1,8 +1,11 @@
 class SpecialistProfile < ApplicationRecord
+  include ValidatableImage
+
   # Diacritics → ASCII for slugs (Rails' default transliterate misses ș/ț).
   SLUG_TRANSLITERATION = {
     "ă" => "a", "â" => "a", "î" => "i", "ș" => "s", "ş" => "s", "ț" => "t", "ţ" => "t"
   }.freeze
+  MAX_CREDENTIALS = 8
 
   belongs_to :user
   belongs_to :approved_by, class_name: "User", optional: true
@@ -10,6 +13,10 @@ class SpecialistProfile < ApplicationRecord
   has_many :guide_approvals, dependent: :destroy
   has_many :guides, through: :guide_approvals
   has_many_attached :credentials
+
+  # Verification docs are user-uploaded (anyone can apply), so bound the type,
+  # size, and count. Images or PDFs only.
+  validates_attachments :credentials, limit: MAX_CREDENTIALS
 
   enum :status, { pending: 0, approved: 1, rejected: 2, suspended: 3 }
 

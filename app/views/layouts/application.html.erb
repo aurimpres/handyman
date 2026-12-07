@@ -29,7 +29,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= 'has-bottom-nav' unless content_for?(:no_bottom_nav) %>">
+  <body class="<%= 'has-bottom-nav' unless content_for?(:no_bottom_nav) %> <%= 'has-site-notice' if site_notice %>">
     <%# ── Top nav ── %>
     <% unless content_for?(:no_nav) %>
       <nav class="app-nav">
@@ -56,6 +56,10 @@
           <% end %>
         </div>
       </nav>
+    <% end %>
+
+    <% if site_notice %>
+      <div class="site-notice">🚧 <%= site_notice %></div>
     <% end %>
 
     <%# ── Flash ── %>

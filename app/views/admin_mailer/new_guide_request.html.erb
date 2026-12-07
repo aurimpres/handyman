@@ -1,0 +1,8 @@
+<p>O cerere nouă de ghid a fost trimisă.</p>
+
+<ul>
+  <li><strong>Cerere:</strong> „<%= @request.query_text %>"</li>
+  <li><strong>De la:</strong> <%= @request.user&.email_address || "utilizator anonim" %></li>
+</ul>
+
+<a href="<%= @link %>" class="btn">Vezi cererile de ghiduri</a>
