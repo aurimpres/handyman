@@ -28,7 +28,8 @@
       <ul class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-sm">
         <% @profile.credentials.each do |doc| %>
           <li class="px-4 py-2">
-            <%= link_to doc.filename, url_for(doc), target: "_blank", class: "text-slate-700 underline" %>
+            <%# Force download (never inline) so a document can't execute in the admin's session. %>
+            <%= link_to doc.filename, rails_blob_path(doc, disposition: "attachment"), class: "text-slate-700 underline" %>
           </li>
         <% end %>
       </ul>

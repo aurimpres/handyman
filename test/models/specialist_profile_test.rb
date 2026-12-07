@@ -40,4 +40,37 @@ class SpecialistProfileTest < ActiveSupport::TestCase
     SpecialistProfile.create!(user: @user, display_name: "One")
     assert_not SpecialistProfile.new(user: @user, display_name: "Two").valid?
   end
+
+  # ── Credential upload validation ──
+  test "accepts image and pdf credentials" do
+    profile = SpecialistProfile.new(user: @user, display_name: "X")
+    attach_credential(profile, content_type: "image/png", filename: "a.png")
+    attach_credential(profile, content_type: "application/pdf", filename: "b.pdf")
+    assert profile.valid?, profile.errors.full_messages.to_sentence
+  end
+
+  test "rejects a credential with a disallowed content type" do
+    profile = SpecialistProfile.new(user: @user, display_name: "X")
+    attach_credential(profile, content_type: "text/html", filename: "evil.html")
+    assert_not profile.valid?
+    assert profile.errors[:credentials].any?
+  end
+
+  test "rejects more than the credential limit" do
+    profile = SpecialistProfile.new(user: @user, display_name: "X")
+    (SpecialistProfile::MAX_CREDENTIALS + 1).times { |i| attach_credential(profile, filename: "d#{i}.png") }
+    assert_not profile.valid?
+    assert profile.errors[:credentials].any?
+  end
+
+  private
+
+  # identify: false keeps the declared content_type (Active Storage would otherwise
+  # re-detect it from the PNG bytes), so we can exercise the validation directly.
+  def attach_credential(profile, content_type: "image/png", filename: "doc.png")
+    profile.credentials.attach(
+      io: File.open(Rails.root.join("test/fixtures/files/sample.png")),
+      filename: filename, content_type: content_type, identify: false
+    )
+  end
 end
