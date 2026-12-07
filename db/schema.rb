@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -480,6 +480,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000001) do
     t.boolean "notify_guide_requests", default: true, null: false
     t.boolean "notify_specialist", default: true, null: false
     t.boolean "notify_admin", default: true, null: false
+    t.boolean "notify_updates", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["email_verification_token"], name: "index_users_on_email_verification_token", unique: true
     t.index ["password_reset_token"], name: "index_users_on_password_reset_token", unique: true

@@ -23,7 +23,7 @@ class User < ApplicationRecord
 
   # Email notification categories (opt-out, default on). Each maps to a
   # notify_<category> boolean column. Mailers check `notify?` before sending.
-  NOTIFICATION_CATEGORIES = %w[maintenance guide_requests specialist admin].freeze
+  NOTIFICATION_CATEGORIES = %w[maintenance guide_requests specialist admin updates].freeze
 
   def notify?(category)
     public_send("notify_#{category}")
@@ -31,6 +31,9 @@ class User < ApplicationRecord
 
   # Admins who opted in to admin-activity emails (new applications/requests).
   scope :notifiable_admins, -> { where(admin: true, notify_admin: true) }
+
+  # Users who opted in to site-update broadcasts (new guides, announcements).
+  scope :notifiable_updates, -> { where(notify_updates: true) }
 
   def ai_consented?
     ai_consent_at.present?

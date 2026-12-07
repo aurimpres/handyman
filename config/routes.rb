@@ -121,6 +121,10 @@ Rails.application.routes.draw do
       end
     end
     resource :settings, only: %i[show update]
+    resource :broadcast, only: %i[show] do
+      post :preview
+      post :deliver
+    end
   end
 
   resources :guides, only: %i[index show], param: :slug do

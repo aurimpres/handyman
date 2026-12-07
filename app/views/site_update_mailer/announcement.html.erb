@@ -1,0 +1,7 @@
+<%# Admin-composed broadcast. Body is plain text; keep line breaks. %>
+<%= simple_format(@body) %>
+
+<p style="color:#94a3b8;font-size:12px;margin-top:24px;">
+  Primești acest email pentru că ai activat notificările „Noutăți". Le poți opri oricând din
+  <a href="<%= edit_password_url %>">setările contului</a>.
+</p>

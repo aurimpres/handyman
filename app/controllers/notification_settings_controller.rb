@@ -10,9 +10,13 @@ class NotificationSettingsController < ApplicationController
 
   private
 
+  # Permit only the toggles relevant to the user's role (mirrors the account UI).
+  # notify_specialist/notify_admin are meaningless — and now un-permitted — for
+  # users who aren't a specialist / admin.
   def notification_params
-    params.require(:user).permit(
-      :notify_maintenance, :notify_guide_requests, :notify_specialist, :notify_admin
-    )
+    permitted = %i[notify_maintenance notify_guide_requests notify_updates]
+    permitted << :notify_specialist if current_user.specialist_profile.present?
+    permitted << :notify_admin      if current_user.admin?
+    params.require(:user).permit(*permitted)
   end
 end

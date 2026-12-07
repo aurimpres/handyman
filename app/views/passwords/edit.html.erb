@@ -85,6 +85,10 @@
             <%= f.check_box :notify_guide_requests, class: "rounded border-slate-300" %>
             📝 Cereri de ghiduri <span class="text-slate-400">(ghidul cerut e gata)</span>
           </label>
+          <label class="flex items-center gap-3 text-sm text-slate-700">
+            <%= f.check_box :notify_updates, class: "rounded border-slate-300" %>
+            📣 Noutăți <span class="text-slate-400">(ghiduri și funcții noi)</span>
+          </label>
           <% if current_user.specialist_profile.present? %>
             <label class="flex items-center gap-3 text-sm text-slate-700">
               <%= f.check_box :notify_specialist, class: "rounded border-slate-300" %>
