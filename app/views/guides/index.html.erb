@@ -5,16 +5,42 @@
   <div class="px-4 pt-4 space-y-5">
     <%# ── Hero card ── %>
     <div class="hero-card">
-      <p class="text-white/70 text-sm font-medium mb-1">Bine ai venit 👋</p>
-      <h1 class="text-2xl font-extrabold tracking-tight leading-tight">Ce repari azi?</h1>
-      <p class="text-white/70 text-sm mt-1.5">Caută după problemă sau trimite o poză.</p>
+      <p class="text-white/70 text-sm font-medium mb-1">Reparații casnice, fără stres</p>
+      <h1 class="text-2xl font-extrabold tracking-tight leading-tight">Dreg orice în casă, pas cu pas 🔧</h1>
+      <p class="text-white/80 text-sm mt-2 leading-relaxed">
+        Descrie problema sau trimite o poză — îți spunem exact ce ai de făcut.
+        Iar dacă e nevoie, chemi un specialist verificat.
+      </p>
+      <a href="#cauta" class="inline-flex items-center gap-1 bg-white text-slate-900 hover:bg-slate-100 text-sm font-semibold px-5 py-2.5 mt-4 rounded-full transition-colors">
+        Descrie problema →
+      </a>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-white/70 text-xs font-medium">
+        <span>✓ Răspuns pe loc</span>
+        <span>✓ Pas cu pas</span>
+        <span>✓ Specialiști verificați</span>
+      </div>
+    </div>
+
+    <%# ── Cum funcționează (3 pași) ── %>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <% [
+        ["📝", "Întreabă", "Scrii problema sau pui o poză"],
+        ["📋", "Primești pașii", "Ghid clar, pas cu pas"],
+        ["🔧", "Repari", "Singur sau cu un specialist"]
+      ].each do |icon, title, desc| %>
+        <div class="bg-white rounded-2xl border border-slate-100 p-3">
+          <div class="text-2xl mb-1"><%= icon %></div>
+          <p class="text-xs font-bold text-slate-700"><%= title %></p>
+          <p class="text-[11px] text-slate-400 leading-tight mt-0.5"><%= desc %></p>
+        </div>
+      <% end %>
     </div>
 
     <%# ── Căutare AI (text + foto) ── %>
     <% if @identify_enabled %>
-      <div data-controller="search" data-search-consented-value="<%= ai_consented? %>">
+      <div id="cauta" class="scroll-mt-20" data-controller="search" data-search-consented-value="<%= ai_consented? %>">
         <div class="card-padded">
-          <h2 class="text-sm font-bold text-slate-700 mb-3">🔍 Ce problemă ai?</h2>
+          <h2 class="text-sm font-bold text-slate-700 mb-3">🔍 Descrie problema sau trimite o poză</h2>
           <form data-action="submit->search#submit" data-turbo="false" novalidate>
             <div class="space-y-2">
               <div class="flex gap-2">

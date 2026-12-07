@@ -60,6 +60,9 @@ services:
       # Obscure admin URL path (anti brute-force). Set a secret value in the
       # server .env; falls back to the in-repo default if unset.
       ADMIN_PATH: ${ADMIN_PATH:-panou-9x2k}
+      # Site-wide construction/notice banner. Set to the message to show it;
+      # leave unset for normal operation.
+      SITE_NOTICE: ${SITE_NOTICE:-}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY}
       AI_MODEL_FAST: gemini-3.5-flash-lite
       AI_MODEL_VISION: gemini-3.5-flash-lite

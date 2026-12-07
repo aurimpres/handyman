@@ -58,6 +58,12 @@
       </nav>
     <% end %>
 
+    <% if site_notice %>
+      <div class="bg-amber-400 text-amber-950 text-sm font-medium text-center px-4 py-2">
+        🚧 <%= site_notice %>
+      </div>
+    <% end %>
+
     <%# ── Flash ── %>
     <%= turbo_frame_tag "flash" do %>
       <% flash.each do |type, message| %>
