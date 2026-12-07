@@ -14,11 +14,43 @@ class SpecialistsFlowTest < ActionDispatch::IntegrationTest
     SpecialistProfile.create!({ user: u, display_name: "Spec #{SecureRandom.hex(2)}", status: :approved }.merge(attrs))
   end
 
-  # ── Admin creates the profile for a registered user (no public self-service) ──
-  test "the public self-service route helper no longer exists" do
-    assert_raises(NameError) { new_specialist_profile_path }
+  # ── Self-service application (logged-in user submits their own profile) ──
+  test "a logged-in user submits a specialist application as pending" do
+    sign_in_as @user
+    assert_difference -> { SpecialistProfile.count } => 1 do
+      post specialist_application_path, params: { specialist_profile: {
+        display_name: "Electricianul Meu", category: "electric", phone: "0700333444"
+      } }
+    end
+    profile = @user.reload.specialist_profile
+    assert profile.pending?, "a self-submitted application must start as pending"
+    assert_redirected_to specialist_application_path
   end
 
+  test "self-service cannot set status or featured" do
+    sign_in_as @user
+    post specialist_application_path, params: { specialist_profile: {
+      display_name: "Sneaky", status: "approved", featured: "1"
+    } }
+    profile = @user.reload.specialist_profile
+    assert profile.pending?, "status must be ignored from the public form"
+    assert_not profile.featured?, "featured must be ignored from the public form"
+  end
+
+  test "a user edits their own pending application without changing status" do
+    sign_in_as @user
+    @user.create_specialist_profile!(display_name: "Old", status: :pending)
+    patch specialist_application_path, params: { specialist_profile: { display_name: "New" } }
+    assert_equal "New", @user.reload.specialist_profile.display_name
+    assert @user.specialist_profile.pending?
+  end
+
+  test "application routes require authentication" do
+    get new_specialist_application_path
+    assert_redirected_to new_session_path
+  end
+
+  # ── Admin creates the profile for a registered user (fallback path) ──
   test "admin creates a specialist for a registered user" do
     sign_in_as @admin
     assert_difference -> { SpecialistProfile.count } => 1 do

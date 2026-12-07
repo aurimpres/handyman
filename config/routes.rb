@@ -73,8 +73,10 @@ Rails.application.routes.draw do
     member { post :contact }
   end
 
-  # Public explainer: how to become a specialist (the form lives in admin)
+  # Public explainer + self-service application to become a specialist.
   get "devino-specialist", to: "pages#specialist_info", as: :specialist_info
+  resource :specialist_application, only: %i[show new create edit update],
+           path: "contul-meu/specialist"
 
   # A specialist marks a guide as reviewed (admin confirms later)
   resources :guide_approvals, only: %i[create destroy]
@@ -90,8 +92,10 @@ Rails.application.routes.draw do
   get  "intrebari/:id",     to: "shared_questions#show",  as: :shared_question
   post "intrebari/:id/vot", to: "shared_questions#vote",  as: :vote_shared_question
 
-  # Admin panel (custom; gated by require_admin)
-  namespace :admin do
+  # Admin panel (custom; gated by require_admin). The public URL is behind an
+  # obscure, ENV-configurable path to deter brute-force bots scanning /admin.
+  # Route helpers (admin_*_path) and the Admin:: controllers are unchanged.
+  namespace :admin, path: ENV.fetch("ADMIN_PATH", "panou-9x2k") do
     root "dashboard#index"
     resources :users, only: %i[index edit update destroy]
     resources :guides, only: %i[index edit update destroy], param: :slug

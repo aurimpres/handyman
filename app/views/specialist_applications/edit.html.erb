@@ -1,0 +1,21 @@
+<% content_for :title, "Editează profilul de specialist" %>
+<% content_for :nav_title, "Profilul meu de specialist" %>
+
+<div class="page px-4">
+  <div class="max-w-lg mx-auto pt-6 pb-10 space-y-5">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-2">Editează-ți datele</h1>
+      <p class="text-sm text-slate-500 leading-relaxed">
+        Actualizează-ți datele publice. Statusul profilului rămâne gestionat de echipa Cum Dreg.
+      </p>
+    </div>
+
+    <div class="card-padded">
+      <%= render "form" %>
+    </div>
+
+    <div class="text-center">
+      <%= link_to "← Înapoi", specialist_application_path, class: "text-sm text-slate-400 hover:text-slate-600" %>
+    </div>
+  </div>
+</div>
