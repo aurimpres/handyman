@@ -1,6 +1,6 @@
 module Admin
   class UsersController < BaseController
-    before_action :set_user, only: %i[edit update destroy]
+    before_action :set_user, only: %i[edit update destroy reset_two_factor]
 
     def index
       @users = User.order(created_at: :desc)
@@ -26,6 +26,17 @@ module Admin
         @user.destroy
         redirect_to admin_users_path, notice: "Utilizator șters."
       end
+    end
+
+    # Backstop for a user locked out of 2FA (e.g. lost email + recovery codes).
+    # Clears every factor and remembered device; an admin resetting their own
+    # TOTP will be forced to set it up again on next login.
+    def reset_two_factor
+      @user.disable_totp!
+      @user.update!(email_otp_enabled: false)
+      @user.recovery_codes.delete_all
+      @user.trusted_devices.delete_all
+      redirect_to edit_admin_user_path(@user), notice: "Verificarea în doi pași a fost resetată."
     end
 
     private

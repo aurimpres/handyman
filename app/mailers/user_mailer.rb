@@ -12,4 +12,10 @@ class UserMailer < ApplicationMailer
     @link  = edit_password_reset_url(token: user.password_reset_token)
     mail(to: user.email_address, subject: "🔧 Resetare parolă – Cum Dreg")
   end
+
+  def login_code(user, code)
+    @user = user
+    @code = code
+    mail(to: user.email_address, subject: "🔧 Codul tău de autentificare – Cum Dreg")
+  end
 end

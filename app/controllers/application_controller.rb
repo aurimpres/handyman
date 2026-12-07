@@ -1,5 +1,6 @@
 class ApplicationController < ActionController::Base
   include Authentication
+  include TwoFactor
 
   allow_browser versions: :modern
 

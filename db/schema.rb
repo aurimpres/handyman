@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -198,6 +198,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
     t.index ["guide_id"], name: "index_maintenance_reminders_on_guide_id"
     t.index ["home_item_id"], name: "index_maintenance_reminders_on_home_item_id"
     t.index ["user_id"], name: "index_maintenance_reminders_on_user_id"
+  end
+
+  create_table "recovery_codes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "code_digest", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_recovery_codes_on_user_id"
   end
 
   create_table "repair_sessions", force: :cascade do |t|
@@ -462,6 +471,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
     t.index ["name"], name: "index_tools_on_name", unique: true
   end
 
+  create_table "trusted_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.string "user_agent"
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_trusted_devices_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_trusted_devices_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -481,6 +502,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
     t.boolean "notify_specialist", default: true, null: false
     t.boolean "notify_admin", default: true, null: false
     t.boolean "notify_updates", default: true, null: false
+    t.string "otp_secret"
+    t.datetime "totp_confirmed_at"
+    t.boolean "email_otp_enabled", default: false, null: false
+    t.string "login_otp_digest"
+    t.datetime "login_otp_sent_at"
+    t.bigint "last_totp_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["email_verification_token"], name: "index_users_on_email_verification_token", unique: true
     t.index ["password_reset_token"], name: "index_users_on_password_reset_token", unique: true
@@ -505,6 +532,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
   add_foreign_key "maintenance_reminders", "guides"
   add_foreign_key "maintenance_reminders", "home_items"
   add_foreign_key "maintenance_reminders", "users"
+  add_foreign_key "recovery_codes", "users"
   add_foreign_key "repair_sessions", "guides"
   add_foreign_key "reviews", "guides"
   add_foreign_key "reviews", "users"
@@ -521,4 +549,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
   add_foreign_key "specialist_profiles", "users"
   add_foreign_key "steps", "guides"
   add_foreign_key "stop_conditions", "guides"
+  add_foreign_key "trusted_devices", "users"
 end

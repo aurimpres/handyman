@@ -8,9 +8,24 @@ WebMock.disable_net_connect!(allow_localhost: true)
 
 module ActionDispatch
   class IntegrationTest
-    # Logs the given user in through the real session flow.
+    # Logs the given user in through the real session flow, transparently
+    # completing any required second factor (admins are forced into TOTP).
     def sign_in_as(user, password: "password123")
       post session_path, params: { email_address: user.email_address, password: password }
+      complete_two_factor_for(user) if user.two_factor_required?
+      user
+    end
+
+    def complete_two_factor_for(user)
+      if user.reload.totp_setup_required?
+        get two_factor_setup_path # provisions the secret
+        post two_factor_setup_path, params: { code: ROTP::TOTP.new(user.reload.otp_secret).now }
+      elsif user.totp_enabled?
+        post two_factor_challenge_path, params: { code: ROTP::TOTP.new(user.otp_secret).now }
+      else # email OTP — read the 6-digit code from the delivered email
+        code = ActionMailer::Base.deliveries.last.body.encoded[/\b\d{6}\b/]
+        post two_factor_challenge_path, params: { code: code }
+      end
     end
   end
 end

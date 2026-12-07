@@ -1,0 +1,12 @@
+<%# Shows one-time recovery codes. Pass `codes:` (array of plaintext strings). %>
+<div class="card-padded">
+  <p class="text-sm text-slate-600 mb-3">
+    Păstrează aceste coduri într-un loc sigur. Fiecare poate fi folosit o singură dată pentru a
+    intra în cont dacă îți pierzi telefonul. Nu le vei mai putea vedea după ce pleci de pe pagină.
+  </p>
+  <div class="grid grid-cols-2 gap-2 font-mono text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3">
+    <% codes.each do |code| %>
+      <div class="tracking-widest"><%= code %></div>
+    <% end %>
+  </div>
+</div>
