@@ -126,10 +126,17 @@ export default class extends Controller {
       ? `<p class="text-xs text-slate-400 text-center">💾 Salvat în <a href="/intrebarile-mele" class="underline">întrebările tale</a></p>`
       : ""
 
+    // Conversion CTA: offer to hand the problem to a verified specialist.
+    const specialistCta = data.message
+      ? `<a href="/specialisti" class="block p-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors text-sm text-amber-900">
+          🔧 Pare prea complicat? <span class="font-semibold underline">Cheamă un specialist din zona ta →</span>
+        </a>`
+      : ""
+
     const el = this.resultTarget
     el.className = "mt-3 space-y-3"
     el.classList.remove("hidden")
-    el.innerHTML = answer + guide + saved
+    el.innerHTML = answer + guide + specialistCta + saved
   }
 
   guideCard(g) {

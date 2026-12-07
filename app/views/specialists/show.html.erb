@@ -13,9 +13,14 @@
             <h1 class="text-2xl font-bold text-slate-900"><%= @profile.display_name %></h1>
             <% if @profile.featured? %><span class="text-amber-500" title="Promovat">★</span><% end %>
           </div>
-          <% if @profile.category.present? %>
-            <span class="inline-block mt-2 text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600"><%= @profile.category %></span>
-          <% end %>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <% if @profile.category.present? %>
+              <span class="inline-block text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600"><%= @profile.category %></span>
+            <% end %>
+            <% if @profile.credential_type.present? %>
+              <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold" title="Autorizare verificată">✓ <%= @profile.credential_type %></span>
+            <% end %>
+          </div>
         </div>
         <div class="shrink-0">
           <%= render "specialists/call_button", specialist: @profile %>

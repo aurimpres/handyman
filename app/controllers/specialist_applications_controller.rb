@@ -56,7 +56,7 @@ class SpecialistApplicationsController < ApplicationController
   # Only fields the specialist controls. Status/featured/approval are admin-only.
   def application_params
     params.require(:specialist_profile).permit(
-      :display_name, :category, :phone, :phone_public, :website, :address,
+      :display_name, :category, :credential_type, :phone, :phone_public, :website, :address,
       :description, credentials: []
     )
   end

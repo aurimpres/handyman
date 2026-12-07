@@ -19,11 +19,12 @@ class SpecialistsFlowTest < ActionDispatch::IntegrationTest
     sign_in_as @user
     assert_difference -> { SpecialistProfile.count } => 1 do
       post specialist_application_path, params: { specialist_profile: {
-        display_name: "Electricianul Meu", category: "electric", phone: "0700333444"
+        display_name: "Electricianul Meu", category: "electric", credential_type: "ANRE", phone: "0700333444"
       } }
     end
     profile = @user.reload.specialist_profile
     assert profile.pending?, "a self-submitted application must start as pending"
+    assert_equal "ANRE", profile.credential_type
     assert_redirected_to specialist_application_path
   end
 
