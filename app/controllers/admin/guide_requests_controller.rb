@@ -14,7 +14,9 @@ module Admin
         category: Guide.categories.key?(params[:category]) ? params[:category] : "altele"
       )
       @request.update!(guide: guide, status: :published)
-      GuideRequestMailer.published(@request).deliver_later
+      if @request.user&.notify?("guide_requests")
+        GuideRequestMailer.published(@request).deliver_later
+      end
       redirect_to admin_guide_requests_path, notice: "Ghid generat și publicat: #{guide.title}."
     rescue GuideGenerator::Error, StandardError => e
       redirect_to admin_guide_requests_path, alert: "Generarea a eșuat: #{e.message}"
