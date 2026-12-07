@@ -10,6 +10,8 @@ class LandingAndNoticeTest < ActionDispatch::IntegrationTest
   end
 
   test "construction banner appears only when SITE_NOTICE is set" do
+    original = ENV.delete("SITE_NOTICE") # ignore any ambient value (set for local dev)
+
     get root_path
     assert_no_match "🚧", response.body
 
@@ -18,6 +20,6 @@ class LandingAndNoticeTest < ActionDispatch::IntegrationTest
     assert_match "Site în construcție — revenim curând.", response.body
     assert_match "🚧", response.body
   ensure
-    ENV.delete("SITE_NOTICE")
+    original ? ENV["SITE_NOTICE"] = original : ENV.delete("SITE_NOTICE")
   end
 end
