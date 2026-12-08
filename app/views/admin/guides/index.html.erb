@@ -21,6 +21,13 @@
           <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= guide.difficulty %></td>
           <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= guide.helpful_percentage %>% (<%= guide.reviews_count %>)</td>
           <td class="px-4 py-2 text-right whitespace-nowrap">
+            <% if guide.announced_at.present? %>
+              <span class="text-xs text-emerald-600 font-medium mr-3" title="Anunțat pe <%= guide.announced_at.strftime("%d.%m.%Y") %>">✓ Anunțat</span>
+            <% else %>
+              <%= button_to "Anunță", announce_admin_guide_path(guide),
+                  form: { class: "inline", data: { turbo_confirm: "Trimiți email despre „#{guide.title}" către utilizatorii abonați la noutăți?" } },
+                  class: "text-amber-700 hover:text-amber-800 font-semibold bg-transparent border-0 cursor-pointer mr-3" %>
+            <% end %>
             <%= link_to "Editează", edit_admin_guide_path(guide), class: "text-slate-600 hover:text-slate-900 font-semibold" %>
           </td>
         </tr>
