@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -41,6 +41,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000004) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "affiliate_conversions", force: :cascade do |t|
+    t.string "network", default: "profitshare", null: false
+    t.string "external_id", null: false
+    t.string "order_id"
+    t.decimal "commission_amount", precision: 10, scale: 2
+    t.string "currency", default: "RON"
+    t.string "status"
+    t.string "advertiser"
+    t.datetime "converted_at"
+    t.jsonb "raw", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["network", "external_id"], name: "index_affiliate_conversions_on_network_and_external_id", unique: true
   end
 
   create_table "ai_calls", force: :cascade do |t|

@@ -29,6 +29,23 @@ class AdminToolsTest < ActionDispatch::IntegrationTest
     assert_equal "https://shop.example.com/p/1", @tool.reload.affiliate_url
   end
 
+  test "pasting a product url converts it to a profitshare link when configured" do
+    ENV["PROFITSHARE_API_KEY"]  = "testkey"
+    ENV["PROFITSHARE_API_USER"] = "testuser"
+    Rails.cache.clear
+    stub_request(:post, %r{api\.profitshare\.ro/affiliate-links})
+      .to_return(status: 200, body: { result: [ { "ps_url" => "https://l.profitshare.ro/l/55" } ] }.to_json)
+
+    sign_in_as @admin
+    patch admin_tool_path(@tool), params: { tool: { affiliate_url: "https://www.emag.ro/p/xyz" } }
+
+    assert_redirected_to admin_tools_path
+    assert_equal "https://l.profitshare.ro/l/55", @tool.reload.affiliate_url
+  ensure
+    ENV["PROFITSHARE_API_KEY"] = nil
+    ENV["PROFITSHARE_API_USER"] = nil
+  end
+
   test "rejects a malformed affiliate url" do
     sign_in_as @admin
     patch admin_tool_path(@tool), params: { tool: { affiliate_url: "not-a-url" } }

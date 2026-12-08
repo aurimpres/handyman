@@ -124,6 +124,10 @@ class User < ApplicationRecord
   RECOVERY_CODE_COUNT = 10
 
   def two_factor_required?
+    # Dev convenience only: set SKIP_TWO_FACTOR=true in the local compose to log in
+    # with just a password. MUST never be set in production (prod compose doesn't).
+    return false if ENV["SKIP_TWO_FACTOR"] == "true"
+
     admin? || email_otp_enabled?
   end
 
