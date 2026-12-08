@@ -3,7 +3,7 @@
 <div class="page">
   <div class="hero-header">
     <h1 class="text-2xl font-bold mb-1">Verifică adresa de email</h1>
-    <p class="text-white/70 text-sm"><%= current_user.email_address %></p>
+    <p class="text-white/70 text-sm"><%= @verifying_user.email_address %></p>
   </div>
 
   <div class="px-4 -mt-4 space-y-4">
@@ -30,7 +30,11 @@
     </div>
 
     <div class="text-center">
-      <%= link_to "Continuă fără verificare →", root_path, class: "text-xs text-slate-400" %>
+      <% if authenticated? %>
+        <%= link_to "Continuă fără verificare →", root_path, class: "text-xs text-slate-400" %>
+      <% else %>
+        <%= link_to "Mergi la autentificare →", new_session_path, class: "text-xs text-slate-400" %>
+      <% end %>
     </div>
   </div>
 </div>

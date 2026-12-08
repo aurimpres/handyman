@@ -15,9 +15,12 @@ class RegistrationsController < ApplicationController
       rescue => e
         Rails.logger.error "Email verification send failed: #{e.class}: #{e.message}"
       end
-      start_new_session_for @user
       import_saved_repair_session(@user)
-      redirect_to email_verification_path, notice: "Cont creat! Verifică emailul pentru a continua."
+      # Do NOT sign the user in here. They must confirm their email and then log in
+      # with their credentials. Identity for the verification page is held in a
+      # pending (non-auth) session, like the 2FA pending state.
+      session[:pending_verification] = { "uid" => @user.id, "at" => Time.current.to_i }
+      redirect_to email_verification_path, notice: "Cont creat! Verifică emailul, apoi autentifică-te."
     else
       render :new, status: :unprocessable_entity
     end

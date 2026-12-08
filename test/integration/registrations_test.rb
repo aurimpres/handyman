@@ -14,5 +14,8 @@ class RegistrationsTest < ActionDispatch::IntegrationTest
 
     user = User.find_by(email_address: "newbie@example.com")
     assert_equal User::WELCOME_CREDITS, user.credits
+    # Registration must not sign the user in — they confirm email, then log in.
+    assert_equal 0, user.auth_sessions.count
+    assert_redirected_to email_verification_path
   end
 end
