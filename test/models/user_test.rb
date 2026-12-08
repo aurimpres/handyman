@@ -10,4 +10,8 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.spend_credit! # already at zero
     assert_equal 0, user.reload.credits
   end
+
+  test "WELCOME_CREDITS is a positive grant for new accounts" do
+    assert_operator User::WELCOME_CREDITS, :>, 0
+  end
 end

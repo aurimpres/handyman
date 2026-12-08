@@ -17,6 +17,10 @@ class User < ApplicationRecord
 
   encrypts :otp_secret
 
+  # Free photo analyses granted to a brand-new account so the AI works a few
+  # times before any purchase (mirrors the anonymous free allowance).
+  WELCOME_CREDITS = 5
+
   before_destroy :handle_ai_interactions_on_delete
 
   # An approved specialist (account vetted by an admin). Users without a profile,

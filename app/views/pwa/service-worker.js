@@ -1,7 +1,7 @@
 // Service Worker – Cum Dreg
 // Cache-first strategy for guide pages visited by the user.
 
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC_CACHE  = `handyman-static-${CACHE_VERSION}`;
 const GUIDE_CACHE   = `handyman-guides-${CACHE_VERSION}`;
 
@@ -30,6 +30,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // Only ever handle GET. Non-GET requests (e.g. the POST that starts a Stripe
+  // checkout) must pass straight through to the network — intercepting them
+  // breaks the external redirect and the navigation silently fails.
+  if (request.method !== "GET") return;
 
   // Never intercept external requests (e.g. Stripe checkout)
   if (url.origin !== self.location.origin) return;

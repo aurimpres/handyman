@@ -8,6 +8,7 @@ class RegistrationsController < ApplicationController
 
   def create
     @user = User.new(registration_params)
+    @user.credits = User::WELCOME_CREDITS
     if @user.save
       begin
         @user.generate_email_verification!
