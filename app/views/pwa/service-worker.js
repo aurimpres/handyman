@@ -1,7 +1,7 @@
 // Service Worker – Cum Dreg
 // Cache-first strategy for guide pages visited by the user.
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const STATIC_CACHE  = `handyman-static-${CACHE_VERSION}`;
 const GUIDE_CACHE   = `handyman-guides-${CACHE_VERSION}`;
 

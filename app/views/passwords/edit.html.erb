@@ -34,7 +34,9 @@
       <span class="text-slate-300 text-lg">→</span>
     <% end %>
 
-    <% specialist_href = current_user.specialist_profile ? specialist_application_path : new_specialist_application_path %>
+    <%# No profile yet → show the explainer page (pitch + benefits + CTA to the form);
+        already applied → their status/profile page. %>
+    <% specialist_href = current_user.specialist_profile ? specialist_application_path : specialist_info_path %>
     <%= link_to specialist_href, class: "card-padded flex items-center justify-between hover:border-slate-300 transition-all" do %>
       <span class="font-bold text-slate-700">🔧 <%= current_user.specialist_profile ? "Profilul meu de specialist" : "Devino specialist" %></span>
       <span class="text-slate-300 text-lg">→</span>
