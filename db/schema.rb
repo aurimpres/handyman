@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000006) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -181,6 +181,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000006) do
     t.boolean "informational", default: false, null: false
     t.string "recommended_product"
     t.string "recommended_product_url"
+    t.datetime "announced_at"
     t.index ["category"], name: "index_guides_on_category"
     t.index ["slug"], name: "index_guides_on_slug", unique: true
   end

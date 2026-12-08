@@ -121,7 +121,9 @@ Rails.application.routes.draw do
     resources :users, only: %i[index edit update destroy] do
       patch :reset_two_factor, on: :member
     end
-    resources :guides, only: %i[index edit update destroy], param: :slug
+    resources :guides, only: %i[index edit update destroy], param: :slug do
+      post :announce, on: :member
+    end
     resources :ai_interactions, only: %i[index destroy] do
       patch :toggle_hidden, on: :member
     end
