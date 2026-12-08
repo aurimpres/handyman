@@ -27,7 +27,17 @@
           </div>
 
           <% if interaction.answer_text.present? %>
-            <p class="text-sm text-slate-500 leading-relaxed whitespace-pre-line line-clamp-4"><%= interaction.answer_text %></p>
+            <% if interaction.answer_text.length > 180 %>
+              <details class="group mt-1">
+                <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer">
+                  <p class="text-sm text-slate-500 leading-relaxed whitespace-pre-line line-clamp-4 group-open:line-clamp-none"><%= interaction.answer_text %></p>
+                  <span class="inline-block mt-1 text-xs font-semibold text-amber-700 group-open:hidden">Vezi tot ↓</span>
+                  <span class="hidden mt-1 text-xs font-semibold text-amber-700 group-open:inline-block">Arată mai puțin ↑</span>
+                </summary>
+              </details>
+            <% else %>
+              <p class="text-sm text-slate-500 leading-relaxed whitespace-pre-line"><%= interaction.answer_text %></p>
+            <% end %>
           <% end %>
 
           <% if interaction.matched_guide %>
@@ -49,7 +59,7 @@
                   form: { data: { turbo_confirm: "Întrebarea și răspunsul devin informație publică. Continui?" } },
                   class: "text-xs font-semibold text-amber-700 hover:underline bg-transparent border-0 cursor-pointer" %>
             <% else %>
-              <span class="text-xs text-slate-300">Nu poate fi făcută publică</span>
+              <span class="text-xs text-slate-300">Poza nu poate fi făcută publică</span>
             <% end %>
 
             <%= button_to "Șterge", ai_interaction_path(interaction), method: :delete,

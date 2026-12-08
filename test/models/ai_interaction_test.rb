@@ -24,13 +24,14 @@ class AiInteractionTest < ActiveSupport::TestCase
     assert_equal 3, build_interaction(likes_count: 5, dislikes_count: 2).net_score
   end
 
-  test "shareable only when status ok" do
-    assert build_interaction(status: "ok").shareable?
-    assert_not build_interaction(status: "unclear").shareable?
+  test "text is always shareable; photo gated on ok status" do
+    assert build_interaction(kind: "text", status: "unclear").shareable?
+    assert build_interaction(kind: "photo", status: "ok").shareable?
+    assert_not build_interaction(kind: "photo", status: "unclear").shareable?
   end
 
   test "share! refuses when not shareable" do
-    i = build_interaction(status: "unclear")
+    i = build_interaction(kind: "photo", status: "unclear")
     assert_not i.share!
     assert_not i.reload.shared?
   end

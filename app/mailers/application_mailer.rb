@@ -18,10 +18,13 @@ class ApplicationMailer < ActionMailer::Base
 
   private
 
-  # Only treat as production when on a cumdreg host AND real SMTP is configured,
-  # so without a provider configured it safely falls back to mailcatcher.
+  # Use the real SMTP provider whenever one is configured (only the production
+  # server sets PROD_SMTP_ADDRESS); otherwise fall back to mailcatcher. This must
+  # NOT depend on Current.host: most mail is sent with `deliver_later`, which runs
+  # in a background job with no request, so Current.host would be nil there and
+  # every email would silently go to mailcatcher instead of the recipient.
   def production_mail?
-    Current.production_host? && ENV["PROD_SMTP_ADDRESS"].present?
+    ENV["PROD_SMTP_ADDRESS"].present?
   end
 
   def prod_smtp_options

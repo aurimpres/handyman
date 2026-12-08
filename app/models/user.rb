@@ -14,6 +14,7 @@ class User < ApplicationRecord
   has_many :guide_requests, dependent: :destroy
   has_many :recovery_codes, dependent: :destroy
   has_many :trusted_devices, dependent: :destroy
+  has_many :job_requests, dependent: :destroy
 
   encrypts :otp_secret
 

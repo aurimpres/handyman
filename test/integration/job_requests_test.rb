@@ -77,4 +77,50 @@ class JobRequestsTest < ActionDispatch::IntegrationTest
     get admin_job_requests_path
     assert_response :success
   end
+
+  test "specialist updates a lead's status and it stamps status_updated_at" do
+    jr = JobRequest.create!(specialist_profile: @specialist, user: @client,
+                            problem_text: "test problema", contact_phone: "0700111222", fisa: {})
+    sign_in_as @spec_user
+    patch specialist_lead_path(jr), params: { status: "accepted" }
+    assert_redirected_to specialist_leads_path
+    assert_equal "accepted", jr.reload.status
+    assert jr.status_updated_at.present?
+  end
+
+  test "specialist cannot update another specialist's lead" do
+    other_user = User.create!(email_address: "other-spec@ex.com", password: "password123")
+    other_spec = SpecialistProfile.create!(user: other_user, display_name: "Alt Pro",
+                                           status: :approved, category: "electric", accepts_leads: true)
+    jr = JobRequest.create!(specialist_profile: other_spec, user: @client,
+                            problem_text: "test problema", contact_phone: "0700111222", fisa: {})
+    sign_in_as @spec_user
+    patch specialist_lead_path(jr), params: { status: "accepted" }
+    assert_response :not_found
+    assert_equal "sent", jr.reload.status
+  end
+
+  test "an invalid status is rejected" do
+    jr = JobRequest.create!(specialist_profile: @specialist, user: @client,
+                            problem_text: "test problema", contact_phone: "0700111222", fisa: {})
+    sign_in_as @spec_user
+    patch specialist_lead_path(jr), params: { status: "sent" }
+    assert_equal "sent", jr.reload.status
+    assert_equal "Status invalid.", flash[:alert]
+  end
+
+  test "client sees their own requests with status at cererile-mele" do
+    JobRequest.create!(specialist_profile: @specialist, user: @client, problem_text: "test problema",
+                       contact_phone: "0700111222", status: "accepted", fisa: { "titlu_scurt" => "Priză defectă" })
+    sign_in_as @client
+    get client_requests_path
+    assert_response :success
+    assert_match "Priză defectă", response.body
+    assert_match "Acceptată", response.body
+  end
+
+  test "cererile-mele requires login" do
+    get client_requests_path
+    assert_redirected_to new_session_path
+  end
 end
