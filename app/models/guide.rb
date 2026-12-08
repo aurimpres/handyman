@@ -14,7 +14,7 @@ class Guide < ApplicationRecord
   has_many :guide_approvals, dependent: :destroy
   has_many :specialist_profiles, through: :guide_approvals
 
-  enum :category, { electric: "electric", instalatii: "instalatii", altele: "altele" }
+  enum :category, { electric: "electric", instalatii: "instalatii", gradina: "gradina", altele: "altele" }
   enum :difficulty, { incepator: 0, intermediar: 1, avansat: 2 }
 
   # Feedback is only surfaced once a guide has at least this many reviews — below

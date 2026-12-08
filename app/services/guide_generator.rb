@@ -48,6 +48,7 @@ class GuideGenerator
       Returnează JSON cu exact această schemă (fără alte chei):
       {
         "description": "1-2 propoziții",
+        "recommended_product": "produsul principal pe care utilizatorul l-ar cumpăra pentru această lucrare, 2-5 cuvinte potrivite pentru căutare într-un magazin online (ex: 'lămpi solare de grădină', 'trimmer electric gazon', 'kit irigații prin picurare'). null dacă nu există un produs principal.",
         "difficulty": "incepator" | "intermediar" | "avansat",
         "estimated_time": <minute întreg, realist>,
         "tools": [ { "name": "...", "quantity": <int>, "required": true|false, "category": "electrice"|"instalatii"|"masurare"|"generale" } ],
@@ -67,13 +68,14 @@ class GuideGenerator
   def persist(json, slug)
     Guide.transaction do
       guide = Guide.create!(
-        title:              @title,
-        slug:               slug,
-        description:        json["description"],
-        category:           @category,
-        difficulty:         Guide.difficulties.key?(json["difficulty"]) ? json["difficulty"] : "incepator",
-        estimated_time:     [ json["estimated_time"].to_i, 1 ].max,
-        requires_power_off: @requires_power_off
+        title:               @title,
+        slug:                slug,
+        description:         json["description"],
+        category:            @category,
+        difficulty:          Guide.difficulties.key?(json["difficulty"]) ? json["difficulty"] : "incepator",
+        estimated_time:      [ json["estimated_time"].to_i, 1 ].max,
+        requires_power_off:  @requires_power_off,
+        recommended_product: json["recommended_product"].presence
       )
 
       Array(json["steps"]).each do |s|
@@ -94,10 +96,11 @@ class GuideGenerator
         tool = Tool.find_or_create_by!(name: name) { |tt| tt.category = cat }
         guide.guide_tools.create!(tool: tool, quantity: [ t["quantity"].to_i, 1 ].max,
                                   required: t.fetch("required", true) != false)
-
-        # Best-effort affiliate link (eMAG search via Profitshare), in the background.
-        ToolAffiliateLinkJob.perform_later(tool.id) if tool.affiliate_url.blank? && Profitshare.configured?
       end
+
+      # One curated affiliate link per guide: the main product (eMAG search via
+      # Profitshare), filled in the background. Tools stay link-free by default.
+      GuideRecommendedProductJob.perform_later(guide.id) if guide.recommended_product.present? && Profitshare.configured?
 
       guide
     end

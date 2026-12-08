@@ -2,6 +2,9 @@
     gather everything before stopping the power or starting the job. Renders
     nothing when the guide has no tools attached. %>
 <% guide_tools = guide.guide_tools.includes(:tool).sort_by { |gt| [ gt.required? ? 0 : 1, gt.tool.name ] } %>
+<%# Cap affiliate links shown per guide (tools are shared, so links can otherwise pile up). %>
+<% max_affiliate_links = 2 %>
+<% affiliate_shown = 0 %>
 <% if guide_tools.any? %>
   <div>
     <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 px-1 mb-2">
@@ -12,7 +15,9 @@
         <li class="flex items-center gap-3 p-3">
           <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0" aria-hidden="true">🔧</span>
           <span class="flex-1 min-w-0">
-            <% if gt.tool.affiliate_url.present? %>
+            <% show_link = gt.tool.affiliate_url.present? && affiliate_shown < max_affiliate_links %>
+            <% affiliate_shown += 1 if show_link %>
+            <% if show_link %>
               <%= link_to gt.tool.name, gt.tool.affiliate_url,
                   target: "_blank", rel: "sponsored nofollow noopener",
                   class: "text-sm font-medium text-amber-700 underline underline-offset-2 hover:text-amber-800" %>
@@ -29,10 +34,6 @@
         </li>
       <% end %>
     </ul>
-    <% if guide_tools.any? { |gt| gt.tool.affiliate_url.present? } %>
-      <p class="text-[11px] text-slate-400 mt-1.5 px-1 leading-relaxed">
-        Unele linkuri către produse sunt afiliate: putem primi un comision dacă cumperi prin ele, fără cost suplimentar pentru tine.
-      </p>
-    <% end %>
+    <%= render "shared/affiliate_disclosure" if affiliate_shown.positive? %>
   </div>
 <% end %>

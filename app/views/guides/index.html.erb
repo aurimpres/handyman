@@ -105,7 +105,7 @@
     <div>
       <h2 class="section-label mb-2.5 px-1">Pe categorii</h2>
       <div class="grid grid-cols-3 gap-3">
-        <% tiles = { "electric" => "Electric", "instalatii" => "Instalații", "altele" => "Altele" } %>
+        <% tiles = { "electric" => "Electric", "instalatii" => "Instalații", "gradina" => "Grădina", "altele" => "Altele" } %>
         <% tiles.each do |cat, label| %>
           <%= link_to catalog_path(category: cat), class: "cat-tile" do %>
             <span class="cat-tile__icon"><%= render "shared/cat_icon", category: cat, classes: "w-5 h-5" %></span>
