@@ -1,0 +1,54 @@
+<% content_for :title, "Cererile mele" %>
+<% content_for :nav_title, "Cererile mele" %>
+<% content_for :show_footer, true %>
+
+<div class="page">
+  <div class="hero-header">
+    <h1 class="text-2xl font-extrabold tracking-tight">Cererile mele</h1>
+    <p class="text-white/70 text-sm mt-1">Fișele trimise specialiștilor și statusul lor.</p>
+  </div>
+
+  <div class="px-4 pt-5 space-y-3 pb-8">
+    <% if @job_requests.any? %>
+      <% @job_requests.each do |jr| %>
+        <% badge = jr.status_badge %>
+        <div class="card-padded">
+          <div class="flex items-start justify-between gap-2">
+            <h2 class="font-bold text-slate-800 leading-snug">
+              <%= jr.titlu_scurt.presence || jr.problem_text.truncate(50) %>
+            </h2>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 <%= badge[:css] %>"><%= badge[:label] %></span>
+          </div>
+
+          <p class="text-xs text-slate-500 mt-1">
+            Către
+            <%= link_to jr.specialist_profile.display_name, specialist_path(jr.specialist_profile),
+                class: "font-semibold text-amber-700 hover:underline" %>
+          </p>
+
+          <p class="text-[11px] text-slate-400 mt-2">
+            Trimisă <%= jr.created_at.strftime("%d.%m.%Y") %>
+            <% if jr.status_updated_at.present? %>
+              · actualizat <%= jr.status_updated_at.strftime("%d.%m.%Y") %>
+            <% end %>
+          </p>
+
+          <% if jr.status == "accepted" %>
+            <p class="text-xs text-emerald-600 font-medium mt-2">✓ Specialistul a acceptat — te va contacta.</p>
+          <% elsif jr.status == "details_requested" %>
+            <p class="text-xs text-amber-600 font-medium mt-2">ⓘ Specialistul a cerut detalii suplimentare — te va contacta.</p>
+          <% elsif jr.status == "rejected" %>
+            <p class="text-xs text-slate-400 mt-2">Specialistul nu poate prelua această lucrare. Încearcă alt specialist.</p>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center py-16">
+        <p class="text-4xl mb-3">📬</p>
+        <p class="text-slate-500 font-semibold mb-1">Nicio cerere trimisă</p>
+        <p class="text-slate-400 text-sm mb-4">Trimite o fișă unui specialist de pe profilul lui.</p>
+        <%= link_to "Vezi specialiști", specialists_path, class: "btn btn-primary text-sm px-5" %>
+      </div>
+    <% end %>
+  </div>
+</div>

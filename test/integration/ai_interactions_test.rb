@@ -32,8 +32,15 @@ class AiInteractionsTest < ActionDispatch::IntegrationTest
     assert i.shared_at.present?
   end
 
-  test "cannot share a non-ok interaction" do
-    i = create_interaction(status: "unclear")
+  test "a text interaction is shareable even when status is not ok" do
+    i = create_interaction(kind: "text", status: "unclear")
+    sign_in_as @user
+    patch ai_interaction_path(i), params: { shared: "true" }
+    assert i.reload.shared?
+  end
+
+  test "cannot share an unclear photo interaction" do
+    i = create_interaction(kind: "photo", status: "unclear")
     sign_in_as @user
     patch ai_interaction_path(i), params: { shared: "true" }
     assert_not i.reload.shared?

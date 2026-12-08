@@ -20,10 +20,11 @@ class AiInteraction < ApplicationRecord
     likes_count - dislikes_count
   end
 
-  # Sharing is only allowed when the AI gave a usable ("ok") answer — this gates
-  # off-topic / inappropriate photos without ever storing the image.
+  # Text Q&A is always shareable. The "ok" gate exists only to keep off-topic /
+  # inappropriate *photo* identifications out of the public feed (the image is
+  # never stored, only the AI's verdict), so it applies to photo entries only.
   def shareable?
-    status == "ok"
+    kind == "text" || status == "ok"
   end
 
   def share!

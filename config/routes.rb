@@ -86,7 +86,11 @@ Rails.application.routes.draw do
   end
 
   # A specialist's inbox of received job requests (fișe).
-  get "lucrari-primite", to: "specialist_leads#index", as: :specialist_leads
+  get   "lucrari-primite",     to: "specialist_leads#index",  as: :specialist_leads
+  patch "lucrari-primite/:id", to: "specialist_leads#update", as: :specialist_lead
+
+  # A client's own sent requests, with the specialist's current status.
+  get "cererile-mele", to: "client_requests#index", as: :client_requests
 
   # Public explainer + self-service application to become a specialist.
   get "devino-specialist", to: "pages#specialist_info", as: :specialist_info

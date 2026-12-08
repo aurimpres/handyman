@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -196,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000003) do
     t.string "status", default: "sent", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "status_updated_at"
     t.index ["ai_interaction_id"], name: "index_job_requests_on_ai_interaction_id"
     t.index ["specialist_profile_id"], name: "index_job_requests_on_specialist_profile_id"
     t.index ["user_id"], name: "index_job_requests_on_user_id"
