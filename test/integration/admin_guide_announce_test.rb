@@ -15,6 +15,13 @@ class AdminGuideAnnounceTest < ActionDispatch::IntegrationTest
 
   teardown { ActiveJob::Base.queue_adapter = @original_adapter }
 
+  test "admin guides index renders with the announce button" do
+    sign_in_as @admin
+    get admin_guides_path
+    assert_response :success
+    assert_select "form[action=?]", announce_admin_guide_path(@guide)
+  end
+
   test "announcing enqueues the broadcast and stamps announced_at" do
     sign_in_as @admin
     assert_enqueued_with(job: GuideBroadcastJob) do
