@@ -82,7 +82,11 @@ Rails.application.routes.draw do
   # Public specialist directory & profiles
   resources :specialists, only: %i[index show], param: :slug, path: "specialisti" do
     member { post :contact }
+    resource :job_request, only: %i[new create], path: "trimite"  # client sends a fișă
   end
+
+  # A specialist's inbox of received job requests (fișe).
+  get "lucrari-primite", to: "specialist_leads#index", as: :specialist_leads
 
   # Public explainer + self-service application to become a specialist.
   get "devino-specialist", to: "pages#specialist_info", as: :specialist_info
@@ -133,6 +137,7 @@ Rails.application.routes.draw do
       end
     end
     resource :settings, only: %i[show update]
+    resources :job_requests, only: %i[index]
     resource :broadcast, only: %i[show] do
       post :preview
       post :deliver

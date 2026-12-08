@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -181,6 +181,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "created_at"], name: "index_home_items_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_home_items_on_user_id"
+  end
+
+  create_table "job_requests", force: :cascade do |t|
+    t.bigint "specialist_profile_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "ai_interaction_id"
+    t.text "problem_text", null: false
+    t.string "category"
+    t.string "contact_name"
+    t.string "contact_phone", null: false
+    t.string "contact_email"
+    t.jsonb "fisa", default: {}, null: false
+    t.string "status", default: "sent", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_interaction_id"], name: "index_job_requests_on_ai_interaction_id"
+    t.index ["specialist_profile_id"], name: "index_job_requests_on_specialist_profile_id"
+    t.index ["user_id"], name: "index_job_requests_on_user_id"
   end
 
   create_table "maintenance_reminders", force: :cascade do |t|
@@ -433,6 +451,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "credential_type"
+    t.boolean "accepts_leads", default: true, null: false
+    t.string "county"
     t.index ["featured"], name: "index_specialist_profiles_on_featured"
     t.index ["slug"], name: "index_specialist_profiles_on_slug", unique: true
     t.index ["status"], name: "index_specialist_profiles_on_status"
@@ -530,6 +550,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
   add_foreign_key "guide_tools", "guides"
   add_foreign_key "guide_tools", "tools"
   add_foreign_key "home_items", "users"
+  add_foreign_key "job_requests", "ai_interactions"
+  add_foreign_key "job_requests", "specialist_profiles"
+  add_foreign_key "job_requests", "users"
   add_foreign_key "maintenance_reminders", "guides"
   add_foreign_key "maintenance_reminders", "home_items"
   add_foreign_key "maintenance_reminders", "users"

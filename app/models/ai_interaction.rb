@@ -1,6 +1,7 @@
 class AiInteraction < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :matched_guide, class_name: "Guide", optional: true
+  has_many :job_requests, dependent: :nullify
 
   KINDS = %w[text photo].freeze
 

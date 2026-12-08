@@ -4,6 +4,7 @@ class SpecialistsController < ApplicationController
   def index
     @profiles = SpecialistProfile.listed
     @profiles = @profiles.by_category(params[:category]) if SpecialistProfile::CATEGORIES.include?(params[:category])
+    @profiles = @profiles.by_county(params[:county])     if SpecialistProfile::COUNTIES.include?(params[:county])
   end
 
   def show

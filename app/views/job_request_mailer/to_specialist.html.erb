@@ -1,0 +1,31 @@
+<p>Ai primit o <strong>cerere nouă de lucrare</strong> prin Cum Dreg.</p>
+
+<h3 style="margin-bottom:4px;"><%= @fisa["titlu_scurt"] %></h3>
+<p style="color:#64748b;font-size:13px;">
+  Risc: <strong><%= @fisa["nivel_risc"] %></strong>
+  <% if @fisa["timp_estimat_minute"].to_i.positive? %> · ~<%= @fisa["timp_estimat_minute"] %> min<% end %>
+  <% if @fisa["categorie"].present? %> · <%= @fisa["categorie"] %><% end %>
+</p>
+
+<p><strong>Rezumat tehnic:</strong><br><%= @fisa["rezumat_tehnic"] %></p>
+
+<% if @job_request.piese_probabile.any? %>
+  <p><strong>Piese probabile:</strong> <%= @job_request.piese_probabile.join(", ") %></p>
+<% end %>
+
+<p><strong>Descrierea clientului:</strong><br><%= @job_request.problem_text %></p>
+
+<% if @job_request.photo.attached? %>
+  <p>📷 <a href="<%= rails_blob_url(@job_request.photo) %>">Vezi poza trimisă de client</a></p>
+<% end %>
+
+<hr>
+<p><strong>Contact client:</strong><br>
+  <%= @job_request.contact_name.presence || "Client Cum Dreg" %><br>
+  📞 <%= @job_request.contact_phone %>
+  <% if @job_request.contact_email.present? %><br>✉ <%= @job_request.contact_email %><% end %>
+</p>
+
+<p style="color:#94a3b8;font-size:12px;margin-top:20px;">
+  Sună clientul direct. Primești aceste cereri pentru că ai „primesc cereri" activat pe profil — îl poți dezactiva oricând din contul tău.
+</p>

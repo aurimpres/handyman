@@ -1,0 +1,57 @@
+<% content_for :title, "Trimite problema" %>
+<% content_for :nav_title, "Trimite problema" %>
+
+<div class="page px-4">
+  <div class="max-w-lg mx-auto pt-6 pb-10 space-y-5">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">Trimite problema lui <%= @specialist.display_name %></h1>
+      <p class="text-sm text-slate-500 leading-relaxed">
+        Descrie problema și lasă un telefon. Specialistul primește o fișă pe email și te sună.
+      </p>
+    </div>
+
+    <div class="card-padded">
+      <%= form_with model: @job_request, url: specialist_job_request_path(@specialist), method: :post, class: "space-y-4" do |f| %>
+        <% if @job_request.errors.any? %>
+          <div class="rounded-xl bg-red-50 border border-red-100 p-3 text-sm text-red-700">
+            <%= @job_request.errors.full_messages.to_sentence %>
+          </div>
+        <% end %>
+
+        <div>
+          <%= f.label :problem_text, "Care e problema?", class: "block text-sm font-medium text-slate-700 mb-1" %>
+          <%= f.text_area :problem_text, rows: 4, placeholder: "Ex: priza din bucătărie nu mai are curent…",
+              class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+        </div>
+
+        <div>
+          <%= f.label :photo, "Poză (opțional)", class: "block text-sm font-medium text-slate-700 mb-1" %>
+          <%= f.file_field :photo, accept: "image/*", class: "block w-full text-sm text-slate-600" %>
+        </div>
+
+        <div>
+          <%= f.label :contact_phone, "Telefonul tău", class: "block text-sm font-medium text-slate-700 mb-1" %>
+          <%= f.telephone_field :contact_phone, placeholder: "07xx xxx xxx",
+              class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+        </div>
+
+        <div>
+          <%= f.label :contact_email, "Email (opțional)", class: "block text-sm font-medium text-slate-700 mb-1" %>
+          <%= f.email_field :contact_email,
+              class: "w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" %>
+        </div>
+
+        <p class="text-xs text-slate-400">
+          Prin trimitere ești de acord ca numele și telefonul tău să fie partajate cu acest specialist.
+        </p>
+
+        <%= f.submit "Trimite fișa", class: "w-full btn btn-primary py-3 rounded-xl font-medium cursor-pointer" %>
+      <% end %>
+
+      <div class="text-center mt-3 pt-3 border-t border-slate-100">
+        <p class="text-xs text-slate-400 mb-2">sau</p>
+        <%= render "specialists/call_button", specialist: @specialist %>
+      </div>
+    </div>
+  </div>
+</div>
