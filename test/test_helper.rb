@@ -6,6 +6,15 @@ require "webmock/minitest"
 # Block all real HTTP calls in tests (AI calls must be mocked)
 WebMock.disable_net_connect!(allow_localhost: true)
 
+# Disable Profitshare by default so the suite is deterministic even when the
+# dev container injects real credentials from .env. Tests that exercise it set
+# these in their own setup and stub the HTTP with WebMock.
+ENV["PROFITSHARE_API_KEY"]  = nil
+ENV["PROFITSHARE_API_USER"] = nil
+
+# Keep two-factor enforced in tests regardless of the dev container's SKIP_TWO_FACTOR.
+ENV["SKIP_TWO_FACTOR"] = nil
+
 module ActionDispatch
   class IntegrationTest
     # Logs the given user in through the real session flow, transparently

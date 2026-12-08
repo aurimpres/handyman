@@ -43,6 +43,8 @@ Rails.application.routes.draw do
     get :success, on: :collection
   end
   post "webhooks/stripe", to: "stripe_webhooks#create"
+  # Profitshare affiliate conversion postback (token-gated; GET or POST).
+  match "webhooks/profitshare", to: "webhooks/profitshare#create", via: %i[get post]
 
   # Dev testing helpers (never reached in production — controller guards with Rails.env check)
   if Rails.env.development?

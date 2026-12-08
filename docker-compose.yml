@@ -41,6 +41,8 @@ services:
     environment:
       RAILS_ENV: ${RAILS_ENV:-production}
       SOLID_QUEUE_IN_PUMA: "true"
+      # Local dev only: admins log in with just a password (no TOTP). Never set in prod.
+      SKIP_TWO_FACTOR: "true"
       DB_HOST: db
       DB_PORT: "5432"
       DB_USERNAME: handyman
@@ -51,6 +53,10 @@ services:
       AI_MODEL_VISION: gemini-3.5-flash-lite
       WHATSAPP_AI_API_URL: ${WHATSAPP_AI_API_URL:-http://host.docker.internal:3000}
       WHATSAPP_AI_API_KEY: ${WHATSAPP_AI_API_KEY}
+      PROFITSHARE_API_USER: ${PROFITSHARE_API_USER:-}
+      PROFITSHARE_API_KEY: ${PROFITSHARE_API_KEY:-}
+      PROFITSHARE_ADVERTISERS: ${PROFITSHARE_ADVERTISERS:-}
+      PROFITSHARE_POSTBACK_TOKEN: ${PROFITSHARE_POSTBACK_TOKEN:-}
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev_secret_key_not_for_production_replace_me}
       TAILWINDCSS_INSTALL_DIR: /usr/local/lib/tailwindcss
       SMTP_ADDRESS: mailcatcher

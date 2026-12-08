@@ -94,6 +94,9 @@ class GuideGenerator
         tool = Tool.find_or_create_by!(name: name) { |tt| tt.category = cat }
         guide.guide_tools.create!(tool: tool, quantity: [ t["quantity"].to_i, 1 ].max,
                                   required: t.fetch("required", true) != false)
+
+        # Best-effort affiliate link (eMAG search via Profitshare), in the background.
+        ToolAffiliateLinkJob.perform_later(tool.id) if tool.affiliate_url.blank? && Profitshare.configured?
       end
 
       guide
