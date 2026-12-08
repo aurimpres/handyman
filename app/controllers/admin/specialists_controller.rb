@@ -86,8 +86,8 @@ module Admin
 
     def profile_params
       params.require(:specialist_profile).permit(
-        :display_name, :category, :credential_type, :phone, :phone_public, :website, :address,
-        :description, :status, :featured, credentials: []
+        :display_name, :category, :credential_type, :county, :accepts_leads,
+        :phone, :phone_public, :website, :address, :description, :status, :featured, credentials: []
       )
     end
 

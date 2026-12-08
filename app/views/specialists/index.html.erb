@@ -7,15 +7,25 @@
     <h1 class="text-2xl font-bold text-slate-900 mb-1">Specialiști verificați</h1>
     <p class="text-sm text-slate-500 mb-5">Meseriași cu cont verificat de echipa Cum Dreg.</p>
 
-    <%# Category filter %>
-    <div class="flex flex-wrap gap-2 mb-5 text-sm">
-      <%= link_to "Toți", specialists_path,
+    <%# Category filter (preserves county + any carried problem) %>
+    <div class="flex flex-wrap gap-2 mb-3 text-sm">
+      <%= link_to "Toți", specialists_path(county: params[:county].presence, problem: params[:problem].presence),
           class: "px-3 py-1 rounded-full #{params[:category].blank? ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}" %>
       <% SpecialistProfile::CATEGORIES.each do |cat| %>
-        <%= link_to cat, specialists_path(category: cat),
+        <%= link_to cat, specialists_path(category: cat, county: params[:county].presence, problem: params[:problem].presence),
             class: "px-3 py-1 rounded-full #{params[:category] == cat ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}" %>
       <% end %>
     </div>
+
+    <%# County filter %>
+    <%= form_with url: specialists_path, method: :get, class: "mb-5" do %>
+      <% if params[:category].present? %><%= hidden_field_tag :category, params[:category] %><% end %>
+      <% if params[:problem].present? %><%= hidden_field_tag :problem, params[:problem] %><% end %>
+      <%= select_tag :county,
+            options_for_select([ [ "Toate județele", "" ] ] + SpecialistProfile::COUNTIES.map { |c| [ c, c ] }, params[:county]),
+            onchange: "this.form.requestSubmit()",
+            class: "w-full sm:w-auto border border-slate-200 rounded-full px-4 py-1.5 text-sm bg-white" %>
+    <% end %>
 
     <% if @profiles.any? %>
       <div class="space-y-3">
@@ -34,8 +44,12 @@
                   <p class="text-sm text-slate-500 mt-2 line-clamp-2"><%= profile.description %></p>
                 <% end %>
               </div>
-              <div class="shrink-0">
+              <div class="shrink-0 text-right">
                 <%= render "specialists/call_button", specialist: profile %>
+                <% if profile.available_for_leads? %>
+                  <%= link_to "📩 Trimite problema", new_specialist_job_request_path(profile, problem: params[:problem].presence),
+                      class: "block text-xs text-amber-700 font-semibold mt-2 hover:underline whitespace-nowrap" %>
+                <% end %>
               </div>
             </div>
           </div>

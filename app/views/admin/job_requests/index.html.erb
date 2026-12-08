@@ -1,0 +1,32 @@
+<% content_for :title, "Cereri de lucrări" %>
+
+<h1 class="text-xl font-bold text-slate-800 mb-4">Cereri de lucrări (fișe)</h1>
+
+<% if @job_requests.any? %>
+  <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+          <th class="px-4 py-2 font-semibold">Specialist</th>
+          <th class="px-4 py-2 font-semibold">Problemă</th>
+          <th class="px-4 py-2 font-semibold hidden sm:table-cell">Client</th>
+          <th class="px-4 py-2 font-semibold hidden sm:table-cell">Telefon</th>
+          <th class="px-4 py-2 font-semibold whitespace-nowrap">Data</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% @job_requests.each do |jr| %>
+          <tr>
+            <td class="px-4 py-2 text-slate-700"><%= jr.specialist_profile.display_name %></td>
+            <td class="px-4 py-2 text-slate-600"><%= (jr.titlu_scurt.presence || jr.problem_text).truncate(50) %></td>
+            <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= jr.user.email_address %></td>
+            <td class="px-4 py-2 text-slate-600 hidden sm:table-cell"><%= jr.contact_phone %></td>
+            <td class="px-4 py-2 text-slate-500 whitespace-nowrap"><%= jr.created_at.strftime("%d.%m.%Y") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="text-slate-500 text-sm">Nicio cerere.</p>
+<% end %>

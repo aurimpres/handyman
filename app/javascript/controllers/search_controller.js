@@ -126,10 +126,12 @@ export default class extends Controller {
       ? `<p class="text-xs text-slate-400 text-center">💾 Salvat în <a href="/intrebarile-mele" class="underline">întrebările tale</a></p>`
       : ""
 
-    // Conversion CTA: offer to hand the problem to a verified specialist.
+    // Conversion CTA: hand the problem to a verified specialist, carrying the
+    // typed problem so the send-form can prefill it.
+    const problem = encodeURIComponent(((this.hasQueryTarget && this.queryTarget.value) || "").trim())
     const specialistCta = data.message
-      ? `<a href="/specialisti" class="block p-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors text-sm text-amber-900">
-          🔧 Pare prea complicat? <span class="font-semibold underline">Cheamă un specialist din zona ta →</span>
+      ? `<a href="/specialisti${problem ? `?problem=${problem}` : ""}" class="block p-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors text-sm text-amber-900">
+          🔧 Pare prea complicat? <span class="font-semibold underline">Trimite problema unui specialist din zona ta →</span>
         </a>`
       : ""
 
