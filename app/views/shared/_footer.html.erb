@@ -26,7 +26,7 @@
       <div>
         <p class="footer-head">Categorii</p>
         <ul class="space-y-2 text-sm">
-          <% { "electric" => "Electric", "instalatii" => "Instalații", "altele" => "Altele" }.each do |cat, label| %>
+          <% { "electric" => "Electric", "instalatii" => "Instalații", "gradina" => "Grădina", "altele" => "Altele" }.each do |cat, label| %>
             <li>
               <%= link_to catalog_path(category: cat), class: "inline-flex items-center gap-2" do %>
                 <%= render "shared/cat_icon", category: cat, classes: "w-4 h-4" %> <%= label %>

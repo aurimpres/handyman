@@ -1,0 +1,15 @@
+<%# One curated affiliate "buy" link for the guide's main product. %>
+<% if guide.recommended_product_url.present? %>
+  <div>
+    <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 px-1 mb-2">Produs recomandat</h2>
+    <%= link_to guide.recommended_product_url, target: "_blank", rel: "sponsored nofollow noopener",
+        class: "card flex items-center gap-3 p-3 hover:border-amber-300 transition-colors" do %>
+      <span class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 text-lg" aria-hidden="true">🛒</span>
+      <span class="flex-1 min-w-0">
+        <span class="block text-sm font-semibold text-slate-800"><%= guide.recommended_product.presence || "Vezi produsul recomandat" %></span>
+        <span class="block text-xs text-amber-700 font-medium">Cumpără pe eMAG →</span>
+      </span>
+    <% end %>
+    <%= render "shared/affiliate_disclosure" %>
+  </div>
+<% end %>

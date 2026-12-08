@@ -66,4 +66,34 @@ class AdminToolsTest < ActionDispatch::IntegrationTest
     assert_select "a[rel~=sponsored][href=?]", "https://shop.example.com/surubelnita"
     assert_match "linkuri către produse sunt afiliate", response.body
   end
+
+  test "a guide renders its recommended-product affiliate link with disclosure" do
+    guide = Guide.create!(title: "Lumini solare", slug: "lumini-#{SecureRandom.hex(3)}",
+                          category: "gradina", difficulty: "incepator", estimated_time: 20,
+                          description: "Test", recommended_product: "lămpi solare de grădină",
+                          recommended_product_url: "https://l.profitshare.ro/l/900")
+    guide.steps.create!(position: 1, title: "Pas", instruction: "Fă ceva.")
+
+    get guide_path(guide)
+    assert_response :success
+    assert_select "a[rel~=sponsored][href=?]", "https://l.profitshare.ro/l/900"
+    assert_match "Produs recomandat", response.body
+    assert_match "linkuri către produse sunt afiliate", response.body
+  end
+
+  test "a guide shows at most two affiliate links even with more linked tools" do
+    guide = Guide.create!(title: "Grădină test", slug: "gradina-#{SecureRandom.hex(3)}",
+                          category: "gradina", difficulty: "incepator", estimated_time: 20,
+                          description: "Test")
+    guide.steps.create!(position: 1, title: "Pas", instruction: "Fă ceva.")
+    3.times do |i|
+      tool = Tool.create!(name: "Unealtă #{i}", category: "generale",
+                          affiliate_url: "https://l.profitshare.ro/l/#{i}")
+      guide.guide_tools.create!(tool: tool, quantity: 1, required: true)
+    end
+
+    get guide_path(guide)
+    assert_response :success
+    assert_select "a[rel~=sponsored]", 2
+  end
 end

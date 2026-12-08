@@ -43,6 +43,9 @@
     <%# ── Tools & materials ── %>
     <%= render "guides/tools", guide: @guide %>
 
+    <%# ── Recommended product (single affiliate buy link) ── %>
+    <%= render "guides/recommended_product", guide: @guide %>
+
     <%# ── Steps preview ── %>
     <% if @guide.steps.any? %>
       <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 px-1">Pașii reparației</h2>
