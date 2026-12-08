@@ -1,7 +1,9 @@
 # Content-Security-Policy. All JS is vendored/importmap-pinned (served from self),
-# the only external resources are Google Fonts; Stripe runs server-side (redirect),
-# and Active Storage images are same-origin. `unsafe_inline` is kept for the inline
-# importmap script and the few inline style attributes.
+# the only external resources are Google Fonts; Active Storage images are
+# same-origin. `unsafe_inline` is kept for the inline importmap script and the few
+# inline style attributes. Buying credits POSTs to /checkouts, which then 302s to
+# Stripe's hosted checkout — `form-action` governs that redirect target too, so
+# checkout.stripe.com must be allowed or the browser silently blocks the hop.
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src     :self
@@ -13,7 +15,7 @@ Rails.application.configure do
     policy.object_src      :none
     policy.base_uri        :self
     policy.frame_ancestors :self
-    policy.form_action     :self
+    policy.form_action     :self, "https://checkout.stripe.com"
   end
 end
 
